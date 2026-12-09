@@ -147,6 +147,7 @@ main{border-top:3px solid var(--red)}
 </div>
 <script src="takvim.js?v=1"></script>
 <script src="harita.js?v=1"></script>
+<script src="js/city-sim.js?v=1"></script>
 <script>
 "use strict";
 /* ================= SABİTLER ================= */
@@ -3592,6 +3593,7 @@ function tabCity(r){
    ${card('📊 İndeksler',`<p>❤️ Sağlık <b>${r.idx.h}</b> — enerji yenilenmesi +${f1(Math.max(0,r.idx.h-3)*1.5)}/sa</p><p>🎖️ Askeri <b>${r.idx.m}</b> — devlet gücüne +${r.idx.m*7}</p><p>🎓 Eğitim <b>${r.idx.e}</b> — öğrenme süresi −%${Math.round(Math.min(r.idx.e,11)/50*100)}</p><p>🏘️ Gelişmişlik <b>${r.idx.d}</b> — çalışma verimi +%${r.idx.d*2}</p>`)}
    ${card('⛏️ Yer altı kaynakları',RES.filter(k=>r.res[k].m>0).map(k=>`<p>${RES_I[k]} ${RES_N[k]} ${fmt(r.res[k].c)} / ${fmt(r.res[k].m)}${bar(r.res[k].c,r.res[k].m,'#2aa6a0')}</p>`).join('')||'<p class="dim">Kaynak yok</p>')}
   </div>`;
+  {const cm=window.BiladCitySim.metrics(r,cityPop(r));h+=`<div class="card city-sim-card"><h3>🏙️ Şehir yaşam göstergeleri <span class="dim">· tahmini</span></h3><p class="hint">Bu göstergeler mevcut şehir indekslerinden ve binalardan hesaplanır; oyunun para/üretim formüllerini değiştirmez.</p><div class="grid"><div><p>🏘️ Konut kapasitesi</p><b>${fmt(cm.housingUsed)} / ${fmt(cm.housingCapacity)}</b><p class="dim">${cm.housingLabel}</p></div><div><p>❤️ Sağlık hizmeti</p><b>${cm.health}/100</b><p class="dim">Eğitim: ${cm.education}/100</p></div><div><p>👷 İstihdam kapasitesi</p><b>${fmt(cm.jobsCapacity)} kişi</b><p class="dim">Tahmini istihdam: %${cm.employment}</p></div><div><p>😊 Yaşam memnuniyeti</p><b>${cm.happiness}/100</b><p class="dim">Ekonomi altyapısı: ${cm.economy}/100</p></div></div></div>`;}
   {const ev=cityEvents().find(x=>x.r===r.id);if(ev)h+=`<div class="card" style="border-left-color:var(--gold)"><h3>${ev.t.i} Olay: ${ev.t.n}</h3><p>${ev.t.d} · kalan ${fmtDur(ev.end-Date.now())}</p></div>`;}
   h+=`<div class="card" style="margin-top:8px;${c?'border-color:var(--gold,#f0c040)':''}"><h3>⭐ Kritik şehir</h3>${c?`<p><b>${K[1]} ${K[2]} şehri.</b> Bu şehre sahip olan devlet <b>${K[3]}</b> için <b>+%${Math.round((0.06+0.01*l)*100)}</b> bonus alır (geliştirme seviyesi başına +%1).</p><p>Şu an: <b class="${r.state==='A'?'ok':'bad'}">${esc(nameOf(r.state))}</b>${r.state==='A'?' — bonus sende aktif ✅':' — bonus onda'}</p>`:'<p class="dim">Bu şehir kritik değil. Kritik şehirler dünyanın en zengin 4 rezervli şehridir.</p>'}</div>`;
   h+=`<div class="card"><h3>🏙️ Şehir geliştirme — seviye ${l}/10</h3><p>${l?devFx(l):'Henüz geliştirilmedi.'}</p>
