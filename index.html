@@ -147,7 +147,7 @@ main{border-top:3px solid var(--red)}
 </div>
 <script src="takvim.js?v=1"></script>
 <script src="harita.js?v=1"></script>
-<script src="js/city-sim.js?v=1"></script>
+<script src="js/market-rules.js?v=1"></script>\n<script src="js/city-sim.js?v=1"></script>
 <script src="js/npc-simulation.js?v=1"></script>
 <script>
 "use strict";
@@ -384,11 +384,22 @@ function drinkEnergy(){const m=S.me;if(m.stor.gold<2)return 'Yetersiz altın (2)
 
 /* ================= EKONOMİ ================= */
 const TAXR=(r)=>(S.me.admin||typeof MP==='undefined')?0:((typeof taxFor==='function')?taxFor(r):MP.rate)/100;
-function buyRes(res,n){const t=TAXR(res),p=S.prices[res]*1.1,c=Math.ceil(p*n*(1+t));if(S.me.money<c)return 'Yetersiz para. Depo’dan kaynak satarak para kazan.';
-  const ok=Math.min(n,Math.max(0,storCap()-S.me.stor[res]));if(ok<=0)return 'Depo dolu.';
-  const cc=Math.ceil(p*ok),tax=Math.ceil(cc*t);S.me.money-=cc+tax;S.me.taxPaid=(S.me.taxPaid||0)+tax;S.me.stor[res]+=ok;S.me.buys=(S.me.buys||0)+1;S.prices[res]*=1+ok*0.0003/Math.max(1,PRICE0[res]/100);return {n:ok,c:cc,tax:tax};}
-function sellRes(res,n){n=Math.min(n,Math.floor(S.me.stor[res]*100)/100);if(n<=0)return 'Satacak kaynak yok.';
-  const t=TAXR(res),g0=Math.floor(S.prices[res]*0.9*n),tax=Math.floor(g0*t),g=g0-tax;S.me.stor[res]-=n;S.me.money+=g;S.me.sells=(S.me.sells||0)+1;S.me.taxPaid=(S.me.taxPaid||0)+tax;S.prices[res]*=1-n*0.0003/Math.max(1,PRICE0[res]/100);S.prices[res]=Math.max(S.prices[res],PRICE0[res]*0.5);return {n:n,g:g,tax:tax};}
+function buyRes(res,n){
+  if(!RES.includes(res))return 'Geçersiz kaynak.';
+  const q=BiladMarket.quoteBuy({price:S.prices[res],quantity:n,taxRate:TAXR(res),balance:S.me.money,capacity:storCap(),stock:S.me.stor[res]});
+  if(!q.ok)return q.error;
+  S.me.money-=q.total;S.me.taxPaid=(S.me.taxPaid||0)+q.tax;S.me.stor[res]+=q.quantity;S.me.buys=(S.me.buys||0)+1;
+  S.prices[res]=BiladMarket.tradePrice(S.prices[res],q.quantity,PRICE0[res],'buy');
+  return {n:q.quantity,c:q.cost,tax:q.tax};
+}
+function sellRes(res,n){
+  if(!RES.includes(res))return 'Geçersiz kaynak.';
+  const q=BiladMarket.quoteSell({price:S.prices[res],quantity:n,stock:S.me.stor[res],taxRate:TAXR(res)});
+  if(!q.ok)return q.error;
+  S.me.stor[res]-=q.quantity;S.me.money+=q.net;S.me.sells=(S.me.sells||0)+1;S.me.taxPaid=(S.me.taxPaid||0)+q.tax;
+  S.prices[res]=BiladMarket.tradePrice(S.prices[res],q.quantity,PRICE0[res],'sell');
+  return {n:q.quantity,g:q.net,tax:q.tax};
+}
 function itemCost(k,n){const b=1-craftBonus()/100,I=ITEMS[k],o={money:Math.ceil(I.money*b*n)};RES.forEach(r=>{if(I[r])o[r]=Math.ceil(I[r]*b*n);});return o;}
 function facRate(f){return PRIV_BASE[f.res]*f.level*(1+perk('edu')/200)*(1+0.02*((S.regions[f.region]||{}).dev||0))*modF('work');}
 function facCost(res,level){return {gold:10*level+(res==='uranium'||res==='diamonds'?10:0),money:30000*level};}
