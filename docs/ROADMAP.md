@@ -1,23 +1,28 @@
 # Bilad — yedek depo geliştirme planı
 
 ## Güvenli geliştirme ilkeleri
-- Bu depo, `Oyunum` ana deposundan bağımsız deney alanıdır.
-- İlk aşamada mevcut kayıt şeması ve oyun ekonomisi değiştirilmez.
-- Yeni şehir göstergeleri salt okunur ve türetilmiş değerlerdir; kayıt dosyasına yazılmaz.
-- Her sistem küçük adımlarla eklenir ve mümkün olduğunda Node.js testleriyle doğrulanır.
+- Bu depo, ana `Oyunum` deposundan bağımsız geliştirme alanıdır.
+- Var olan kayıt şeması korunur; yeni modüller önce saf hesaplama fonksiyonları olarak eklenir.
+- Para, stok ve seviye değişiklikleri doğrulama geçmeden uygulanmaz.
+- Her mekanik küçük adımlarla eklenir ve Node.js testleriyle doğrulanır.
+- NPC davranışları bu aşamada kapsam dışıdır.
 
 ## Aşamalar
-1. **Şehir simülasyonu:** nüfus, konut kapasitesi, sağlık, eğitim, istihdam, ekonomi altyapısı ve memnuniyet göstergeleri.
-2. **NPC yaşam döngüsü:** vatandaş rolleri, iş/uyku/dinlenme döngüsü ve şehir ihtiyaçları.
-3. **Ekonomi:** şehir üretimi, tüketim, vergi tabanı ve iş gücü bağlantıları.
-4. **Sunucu otoritesi:** para, envanter, savaş ve pazar işlemlerinde sunucu doğrulaması.
-5. **Arayüz:** mobil navigasyon, şehir kartları, okunabilirlik ve tutarlı görsel hiyerarşi.
+1. **Ekonomi çekirdeği:** vergi, ücret, kamu gideri, ticaret dengesi, bütçe ve enflasyon hesapları.
+2. **Üretim ve tüketim:** kaynak zincirleri, girdi/çıktı, kapasite, depo ve piyasa fiyatı.
+3. **Şehir ve bölgeler:** nüfus, konut, sağlık, eğitim, istihdam, altyapı ve şehir memnuniyeti.
+4. **Ülke yönetimi:** bütçe politikaları, vergiler, kararlar, seçim ve kamuoyu.
+5. **Diplomasi ve savaş:** anlaşmalar, ilişkiler, savaş gerekçesi, lojistik, cephe ve barış şartları.
+6. **Teknoloji:** dallanan araştırma ağacı ve üretim/askeri/sivil etkiler.
+7. **Arayüz:** tutarlı renk sistemi, okunabilir veri kartları, mobil navigasyon ve harita etkileşimi.
+8. **Kayıt ve kalite:** kayıt uyumluluğu, hata testleri, performans ve geriye dönük test.
 
 ## Mimari hedef
 - `js/core/`: zaman, kayıt, olaylar ve ortak yardımcılar
 - `js/world/`: bölgeler, şehirler ve harita
-- `js/simulation/`: nüfus, ihtiyaçlar, NPC ve ekonomi simülasyonu
+- `js/simulation/`: nüfus ve ekonomi simülasyonu
+- `js/systems/`: diplomasi, savaş, araştırma ve ticaret kuralları
 - `js/ui/`: ekranlar ve bileşenler
-- `server/`: sunucu tarafı doğrulama ve çok oyunculu servisler
+- `server/`: ileride sunucu doğrulaması ve çok oyunculu servisler
 
-Mevcut oyun tek dosyada yoğunlaştığı için ilk değişiklikler geriye dönük uyumlu, küçük modüller halinde yapılır. Büyük çaplı bölme ancak bağımlılıklar haritalandıktan sonra yapılacaktır.
+Büyük çaplı dosya bölme, mevcut tek dosyalı oyunun bağımlılıkları haritalanmadan yapılmayacaktır.
