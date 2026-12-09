@@ -148,6 +148,7 @@ main{border-top:3px solid var(--red)}
 <script src="takvim.js?v=1"></script>
 <script src="harita.js?v=1"></script>
 <script src="js/market-rules.js?v=1"></script>
+<script src="js/factory-rules.js?v=1"></script>
 <script src="js/city-sim.js?v=1"></script>
 <script src="js/npc-simulation.js?v=1"></script>
 <script>
@@ -415,10 +416,9 @@ function integrate(ms){
   if(typeof bankTick==='function')bankTick(h);
   // özel fabrikalar
   m.facs.forEach(f=>{const r=S.regions[f.region];if(!r||r.res[f.res].c<=0||r.state!==f.owner)return;
-    const prod=Math.min(facRate(f)*h,r.res[f.res].c/DRAIN[f.res]);
-    const tax=stateTax(r.state,f.res);f.stock=Math.min(f.stock+prod*(1-tax),facRate(f)*24);
-    r.res[f.res].c=Math.max(0,r.res[f.res].c-prod*DRAIN[f.res]);
-    if(r.state==='A')A().budget[f.res]+=prod*tax;});
+    const result=BiladFactory.advance({rate:facRate(f),hours:h,reserve:r.res[f.res].c,drain:DRAIN[f.res],taxRate:stateTax(r.state,f.res),stock:f.stock,capacity:facRate(f)*24});
+    f.stock=result.stock;r.res[f.res].c=result.reserve;
+    if(r.state==='A')A().budget[f.res]+=result.tax;});
   // devlet geliri (vatandaşlar)
   const a=A();let inc=0;regOf('A').forEach(r=>{inc+=r.idx.d*3000*(a.tax.inc/100)*(1+0.1*levelB(r,'house'))*(typeof stabFx==='function'?stabFx(r):1);
     // yapay zekâ işçileri kaynak çıkarır
