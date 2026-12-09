@@ -18,3 +18,8 @@ node --test tests/*.test.js
 
 ## Yol haritası
 [docs/ROADMAP.md](docs/ROADMAP.md)
+
+## Yeni strateji sistemleri (deneysel çekirdek)
+- `js/strategy-systems.js`: üretim zinciri, kamu politikaları, araştırma ön koşulları, diplomasi ilişkileri ve askerî ikmal hesapları.
+- `tests/strategy-systems.test.js`: girdi tüketimi, ön koşul, sınır ve ikmal testleri.
+- Bu çekirdek mevcut kayıtları değiştirmez; ana arayüze bağlama bir sonraki entegrasyon adımıdır.
