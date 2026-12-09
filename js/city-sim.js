@@ -8,7 +8,7 @@
     const education=clamp(Math.round((Number(idx.e)||0)*10+level(r,'school')*12),0,100);
     const housingCapacity=Math.max(1000,Math.round(4500+(Number(idx.d)||0)*1800+dev*3500+level(r,'house')*6000));
     const housingRatio=pop/housingCapacity;
-    const housingUsed=Math.min(pop,housingCapacity);
+    const housingUsed=pop;
     const housingLabel=housingRatio>1?'Konut açığı':housingRatio>.85?'Kapasite doluluğu yüksek':'Konut kapasitesi yeterli';
     const jobsCapacity=Math.min(pop,Math.max(0,Math.round(pop*(.2+clamp(Number(idx.e)||0,0,10)*.012+dev*.008)+level(r,'house')*220)));
     const employment=clamp(Math.round(48+education*.24+dev*1.2-(housingRatio>1?8:0)),0,100);
