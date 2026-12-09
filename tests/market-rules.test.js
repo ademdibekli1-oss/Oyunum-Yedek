@@ -18,9 +18,9 @@ test('satış stok miktarını aşmaz ve vergi sonrası net geliri verir',()=>{
 test('fiyat etkisi alışta artırır, satışta düşürür ve piyasa sınırlarında tutar',()=>{
   assert.ok(market.tradePrice(100,100,100,'buy')>100);
   assert.ok(market.tradePrice(100,100,100,'sell')<100);
-  assert.equal(market.tradePrice(10000,1000000,100,'buy'),220);
+  assert.ok(Math.abs(market.tradePrice(10000,1000000,100,'buy')-220)<1e-9);
   assert.equal(market.normalizePrice(1,100),50);
-  assert.equal(market.normalizePrice(10000,100),220);
+  assert.ok(Math.abs(market.normalizePrice(10000,100)-220)<1e-9);
 });
 test('bozuk ve negatif girdiler ekonomiyi değiştirmeden reddedilir',()=>{
   assert.equal(market.quoteBuy({price:0,quantity:5,balance:100,capacity:10,stock:0}).ok,false);

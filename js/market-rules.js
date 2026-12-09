@@ -8,7 +8,7 @@
     if(!(price>0)||!(quantity>0))return {ok:false,error:'Geçersiz alış miktarı veya fiyat.'};
     const available=Math.floor(Math.min(quantity,Math.max(0,capacity-stock))*100)/100;
     if(available<=0)return {ok:false,error:'Depo dolu.'};
-    const cost=Math.ceil(price*1.1*available),tax=Math.ceil(cost*taxRate),total=cost+tax;
+    const cost=Math.ceil(price*1.1*available-1e-8),tax=Math.ceil(cost*taxRate-1e-8),total=cost+tax;
     if(balance<total)return {ok:false,error:'Yetersiz para. Depo’dan kaynak satarak para kazan.'};
     return {ok:true,quantity:available,cost,tax,total,unitPrice:price*1.1};
   }
