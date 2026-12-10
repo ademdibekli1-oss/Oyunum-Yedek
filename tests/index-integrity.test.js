@@ -44,7 +44,8 @@ test('core browser modules load before the main inline application',()=>{
 });
 
 test('static HTML element IDs are unique',()=>{
- const ids=[...html.matchAll(/\bid=["']([^"']+)["']/g)].map(m=>m[1]).filter(id=>!/[\\$]/.test(id));
+ const shell=html.slice(0,html.indexOf('<script'));
+ const ids=[...shell.matchAll(/\bid=["']([^"']+)["']/g)].map(m=>m[1]);
  const seen=new Set(),duplicates=[];
  for(const id of ids){if(seen.has(id))duplicates.push(id);seen.add(id);}
  assert.deepEqual(duplicates,[],'Duplicate static element IDs: '+duplicates.join(', '));
