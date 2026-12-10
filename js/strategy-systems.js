@@ -27,6 +27,27 @@ function runProduction(input){
  for(const [k,v] of Object.entries(outputs))stocks[k]=round(num(stocks[k])+v);
  return {ok:true,stock:stocks,required,outputs,workers:Math.ceil(chain.workers*level*hours/8*workforceFactor),workforceFactor,upkeep:round(chain.upkeep*factor)};
 }
+function advanceFacilities(input){
+ const s=input||{},stock={...(s.stock||{})},clock={...(s.clock||{})};
+ let treasury=Math.max(0,num(s.treasury)),elapsed=Math.max(0,num(s.elapsedHours)),cycles=0;
+ const events=[],blocked=[],facilities=['farm','sawmill','mine','workshop','factory'];
+ for(const region of (s.regions||[])){
+  if(!region||region.state!=='A')continue;
+  for(const type of facilities){
+   const level=clamp(Math.floor(num(region.b&&region.b[type])),0,20),key=String(region.id)+':'+type;
+   if(!level){delete clock[key];continue;}
+   clock[key]=Math.max(0,num(clock[key]))+elapsed;
+   while(clock[key]>=8&&cycles<500){
+    const result=runProduction({type,hours:8,level,stock});
+    if(!result.ok){clock[key]=8;blocked.push({region:region.n||String(region.id),regionId:region.id,type,reason:result.error});break;}
+    if(treasury<result.upkeep){clock[key]=8;blocked.push({region:region.n||String(region.id),regionId:region.id,type,reason:'Devlet bütçesi vardiya giderini karşılamıyor.'});break;}
+    Object.assign(stock,result.stock);treasury=round(treasury-result.upkeep);clock[key]=round(clock[key]-8);cycles++;
+    events.push({region:region.n||String(region.id),regionId:region.id,type,level,outputs:result.outputs,upkeep:result.upkeep});
+   }
+  }
+ }
+ return {stock,clock,treasury,events,blocked,cycles};
+}
 function calculatePolicy(input){
  const s=input||{},tax=clamp(num(s.taxRate,.15),0,.6),health=clamp(num(s.healthBudget,10),0,100);
  const education=clamp(num(s.educationBudget,10),0,100),welfare=clamp(num(s.welfareBudget,5),0,100);
