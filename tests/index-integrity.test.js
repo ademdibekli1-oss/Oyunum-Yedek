@@ -57,3 +57,10 @@ test('classic Rival Regions-style navigation remains a wrapping flex menu',()=>{
  assert.ok(!css.includes('grid-template-columns:repeat(4,minmax(0,1fr))'),'forced four-column grid must not be applied');
  assert.ok(css.includes('nav>button{min-width:0;flex:1 1 14%'),'responsive navigation buttons missing');
 });
+
+test('city screen uses branded hero, original vector emblem and compact mobile overview',()=>{
+ assert.ok(html.includes('function cityGlyph(type)'),'custom city icon helper missing');
+ assert.ok(html.includes('class="city-hero"'),'city hero missing');
+ assert.ok(html.includes('class="city-overview"'),'city overview grid missing');
+ assert.ok(html.includes('city-overview{grid-template-columns:repeat(2,minmax(0,1fr))}'),'mobile city grid missing');
+});
