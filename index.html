@@ -11997,7 +11997,7 @@ function stratProductionPanel(){
  const facilities=['farm','sawmill','mine','workshop','factory'];
  const owned=regOf('A');
  let h='<div class="panel"><h2>🏭 Devlet üretim zinciri</h2><p class="hint">Üretim artık şehirlerde inşa edilmiş tesislere bağlı. Her tesis 8 saatlik vardiyada çalışır; ürünler devlet deposuna, bakım gideri devlet bütçesine yansır.</p><div class="grid">';
- Object.entries(api.RESOURCES).forEach(([k,v])=>{h+='<div class="card"><h3>'+v.name+'</h3><div class="big">'+fmt(q.stock[k]||0)+'</div><p class="dim">Birim değer: '+v.base+'₺</p></div>';});
+ Object.entries(api.RESOURCES).forEach(([k,v])=>{const price=window.BiladMarket?window.BiladMarket.normalizePrice(q.marketPrices&&q.marketPrices[k]||v.base,v.base):v.base;h+='<div class="card"><h3>'+v.name+'</h3><div class="big">'+fmt(q.stock[k]||0)+'</div><p class="dim">Piyasa fiyatı: '+fmt(price)+'₺ / birim</p><div class="btns">'+btn('Al 10','data-a="stratTrade" data-type="'+k+'" data-side="buy"','sm')+btn('Sat 10','data-a="stratTrade" data-type="'+k+'" data-side="sell",'sm')+'</div></div>';});
  h+='</div><h2 style="margin-top:14px">Şehir tesisleri</h2>';
  if(!owned.length)h+='<p class="dim">Devlete bağlı şehir bulunamadı.</p>';
  owned.forEach(r=>{
@@ -12048,6 +12048,28 @@ ACT.cityEconomyCollect=d=>{
  a.market={happiness:market.happiness,grainPrice:market.grainPrice,goodsPrice:market.goodsPrice,lastCoverage:market.coverage,grainShortage:market.grainShortage,goodsShortage:market.goodsShortage};
  a.lastResult='Net '+fmt(eco.netRevenue)+'₺; ihtiyaç karşılaması %'+Math.round(market.coverage*100)+', tahıl açığı '+f1(market.grainShortage)+', tüketim malı açığı '+f1(market.goodsShortage)+'.';
  L('🏙️ '+r.n+' şehir ekonomisi işletildi: net '+fmt(eco.netRevenue)+'₺; pazar karşılaması %'+Math.round(market.coverage*100)+'.',market.coverage<.7?'warn':'ok');S.dirty=true;saveSoon();
+};
+ACT.stratTrade=d=>{
+ const q=strategyState(),api=window.BiladSystems,market=window.BiladMarket,type=d.type,side=d.side,resource=api&&api.RESOURCES[type];
+ if(!resource||!market||!['buy','sell'].includes(side))return msg('Geçersiz devlet pazarı işlemi.');
+ q.marketPrices=q.marketPrices||{};
+ const price=market.normalizePrice(q.marketPrices[type]||resource.base,resource.base),quantity=10,stock=Math.max(0,Number(q.stock[type])||0);
+ const taxRate=clamp((stratNum(A().tax&&A().tax.inc)||15)/100,0,.6);
+ let quote;
+ if(side==='buy'){
+  quote=market.quoteBuy({price,quantity,taxRate,balance:Math.max(0,Number(A().budget&&A().budget.money)||0),capacity:5000,stock});
+  if(!quote.ok)return msg(quote.error);
+  q.stock[type]=Math.round((stock+quote.quantity)*100)/100;
+  A().budget.money=Math.max(0,Number(A().budget.money||0)-quote.total);
+ }else{
+  quote=market.quoteSell({price,quantity,stock,taxRate});
+  if(!quote.ok)return msg(quote.error);
+  q.stock[type]=Math.max(0,Math.round((stock-quote.quantity)*100)/100);
+  A().budget.money=Math.max(0,Number(A().budget.money||0)+quote.net);
+ }
+ q.marketPrices[type]=market.tradePrice(price,quote.quantity,resource.base,side);
+ L((side==='buy'?'🛒 Devlet pazarı alımı: ':'💰 Devlet pazarı satışı: ')+resource.name+' '+fmt(quote.quantity)+' birim; '+(side==='buy'?'gider ':'gelir ')+fmt(side==='buy'?quote.total:quote.net)+'₺. Yeni fiyat: '+fmt(q.marketPrices[type])+'₺.','ok');
+ S.dirty=true;saveSoon();
 };
 ACT.stratProduce=d=>{
  const q=strategyState(),api=window.BiladSystems,c=api&&api.CHAINS[d.type],id=Number(d.region),r=S.regions[id];if(!c||!r||r.state!=='A')return msg('Üretim tesisi veya şehir bulunamadı.');
