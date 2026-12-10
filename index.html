@@ -151,6 +151,7 @@ main{border-top:3px solid var(--red)}
 <script src="js/economy-rules.js?v=1"></script>
 <script src="js/factory-rules.js?v=1"></script>
 <script src="js/city-sim.js?v=1"></script>
+<script src="js/strategy-systems.js?v=1"></script>
 <script src="js/npc-simulation.js?v=1"></script>
 <script>
 "use strict";
@@ -11966,6 +11967,74 @@ window.addEventListener('unhandledrejection',function(ev){
 
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol)){
   window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+}
+
+
+/* STRATEJI SISTEMLERI - kontrollu arayuz entegrasyonu */
+function strategyState(){
+ if(!S.strategic)S.strategic={stock:{grain:120,timber:60,iron:60,coal:50,tools:0,goods:0,oil:30,stone:50},policy:{healthBudget:20,educationBudget:20,welfareBudget:10,militaryBudget:20,infrastructureBudget:20},researchPoints:100,research:{},lastProduction:null};
+ return S.strategic;
+}
+function stratProductionPanel(){
+ const q=strategyState(),api=window.BiladSystems;if(!api)return '<div class="al warn">Strateji modülü yüklenemedi.</div>';
+ let h='<div class="panel"><h2>🏭 Devlet üretim zinciri</h2><p class="hint">Bu prototip mevcut kişisel fabrika sisteminden ayrıdır. Her emir 8 saatlik simülasyon yapar; stok yalnızca başarılı üretimde değişir.</p><div class="grid">';
+ Object.entries(api.RESOURCES).forEach(([k,v])=>{h+='<div class="card"><h3>'+v.name+'</h3><div class="big">'+fmt(q.stock[k]||0)+'</div><p class="dim">Birim değer: '+v.base+'₺</p></div>';});
+ h+='</div><div class="grid">';
+ Object.entries(api.CHAINS).forEach(([k,v])=>{
+  const needs=Object.entries(v.inputs).map(([r,n])=>api.RESOURCES[r].name+' '+n).join(' · ')||'Girdi gerektirmez';
+  const gives=Object.entries(v.outputs).map(([r,n])=>api.RESOURCES[r].name+' +'+n).join(' · ');
+  h+='<div class="card"><h3>'+v.name+'</h3><p>Girdi: '+needs+'</p><p>Çıktı: '+gives+'</p><p class="dim">'+v.workers+' çalışan · 8 saat bakım: '+fmt(v.upkeep)+'₺</p><div class="btns">'+btn('8 saat üret','data-a="stratProduce" data-type="'+k+'"','blue',S.me.money<v.upkeep)+'</div></div>';
+ });
+ h+='</div>';
+ if(q.lastProduction)h+='<div class="q '+(q.lastProduction.ok?'':'bad')+'">'+esc(q.lastProduction.message)+'</div>';
+ return h+'</div>';
+}
+const STRAT_TREE={irrigation:{name:'Sulama',cost:40,requires:[],effects:{food:.1}},metallurgy:{name:'Gelişmiş Metalurji',cost:60,requires:['irrigation'],effects:{industry:.1}},logistics:{name:'Modern Lojistik',cost:80,requires:['metallurgy'],effects:{supply:.15}}};
+function stratResearchPanel(){
+ const q=strategyState();let h='<div class="panel"><h2>🔬 Devlet araştırmaları</h2><p class="hint">Araştırma puanı: <b>'+fmt(q.researchPoints)+'</b>. Ön koşul ve maliyet kontrolü yapılır.</p><div class="grid">';
+ Object.entries(STRAT_TREE).forEach(([id,n])=>{const done=!!(q.research[id]&&q.research[id].done),missing=n.requires.filter(x=>!(q.research[x]&&q.research[x].done));h+='<div class="card '+(done?'glow':'')+'"><h3>'+(done?'✅ ':'')+n.name+'</h3><p>Maliyet: '+n.cost+' puan</p><p class="dim">'+(missing.length?'Ön koşul: '+missing.map(x=>STRAT_TREE[x].name).join(', '):'Ön koşullar uygun')+'</p><div class="btns">'+btn(done?'Tamamlandı':'Araştır','data-a="stratResearch" data-id="'+id+'"','',done||missing.length>0||q.researchPoints<n.cost)+'</div></div>';});
+ return h+'</div></div>';
+}
+function stratPolicyPanel(){
+ const q=strategyState(),a=A(),p=q.policy,r=window.BiladSystems.calculatePolicy({taxRate:clamp((stratNum(a.tax&&a.tax.inc)||15)/100,0,.6),population:Math.max(1000,regOf('A').length*1000),taxableIncome:Math.max(0,stratNum(a.budget&&a.budget.money)),...p});
+ let h='<div class="panel"><h2>📊 Kamu politikası simülasyonu</h2><p class="hint">Önizleme göstergesidir; mevcut kanun, bütçe ve vergi oranını değiştirmez.</p><div class="grid">';
+ [['healthBudget','Sağlık'],['educationBudget','Eğitim'],['welfareBudget','Sosyal destek'],['militaryBudget','Savunma'],['infrastructureBudget','Altyapı']].forEach(([k,n])=>{h+='<div class="card"><h3>'+n+'</h3><div class="big">%'+p[k]+'</div><div class="btns">'+btn('− 5','data-a="stratPolicy" data-key="'+k+'" data-d="-5"','sm',p[k]<=0)+btn('+ 5','data-a="stratPolicy" data-key="'+k+'" data-d="5"','sm',p[k]>=100)+'</div></div>';});
+ h+='</div><div class="card"><h3>Simülasyon sonucu</h3><p>Vergi geliri: <b>'+fmt(r.revenue)+'₺</b> · Kamu gideri: <b>'+fmt(r.spending)+'₺</b></p><p>Bütçe farkı: <b class="'+(r.balance>=0?'ok':'bad')+'">'+fmt(r.balance)+'₺</b> · Halk desteği: <b>%'+r.approval+'</b></p><p class="dim">Sağlık %'+r.services.health+' · Eğitim %'+r.services.education+' · Refah %'+r.services.welfare+' · Savunma %'+r.services.military+' · Altyapı %'+r.services.infrastructure+'</p></div></div>';
+ return h;
+}
+function stratDiplomacyPanel(){
+ let h='<div class="panel"><h2>🌐 Diplomatik ilişkiler — prototip</h2><p class="hint">Ticaret, yardım ve gerilim eylemleri mevcut ilişki puanını günceller; savaş ve kanun sisteminin yerine geçmez.</p><div class="grid">';
+ AI_S.filter(x=>x!=='O'&&regOf(x).length).forEach(x=>{const rel=relTo('A',x);h+='<div class="card"><h3>'+esc(nameOf(x))+'</h3><p>İlişki: <b class="'+(rel>=0?'ok':'bad')+'">'+Math.round(rel)+'</b></p><div class="btns">'+btn('Ticaret','data-a="stratDiplomacy" data-state="'+x+'" data-kind="trade"','sm')+btn('Yardım','data-a="stratDiplomacy" data-state="'+x+'" data-kind="aid"','sm')+btn('Hakaret','data-a="stratDiplomacy" data-state="'+x+'" data-kind="insult"','sm')+'</div></div>';});
+ return h+'</div></div>';
+}
+function stratLogisticsPanel(){
+ const q=strategyState(),troops=Math.max(100,regOf('A').length*250),r=window.BiladSystems.calculateLogistics({troops,distance:250,supply:q.stock.grain||0});
+ return '<div class="panel"><h2>🚚 Askerî ikmal simülasyonu</h2><div class="card"><p>Kuvvet: <b>'+fmt(troops)+'</b> · Rota: <b>250</b></p><p>Günlük tahıl ihtiyacı: <b>'+f1(r.dailyNeed)+'</b> · Stok: <b>'+fmt(q.stock.grain)+'</b></p><p>İkmal süresi: <b>'+f1(r.supplyDays)+' gün</b> · Hazırlık: <b class="'+(r.readiness<35?'bad':'ok')+'">%'+r.readiness+'</b></p><p class="dim">'+(r.canMarch?'İkmal seviyesi yeterli.':'İkmal yetersiz; yürüyüş önerilmez.')+(r.attrition?' Tahmini yıpranma: %'+f1(r.attrition):'')+'</p><div class="btns">'+btn('1 günlük ikmal tüket','data-a="stratSupply"','',!r.canMarch||q.stock.grain<r.dailyNeed)+'</div></div></div>';
+}
+function stratNum(v){return Number.isFinite(Number(v))?Number(v):0;}
+ACT.stratProduce=d=>{
+ const q=strategyState(),c=window.BiladSystems.CHAINS[d.type];if(!c)return msg('Üretim tesisi bulunamadı.');if(S.me.money<c.upkeep)return msg('Bakım gideri için yeterli paran yok.');
+ const r=window.BiladSystems.runProduction({type:d.type,hours:8,level:1,stock:q.stock});if(!r.ok){q.lastProduction={ok:false,message:r.error};S.dirty=true;return msg(r.error);}
+ q.stock=r.stock;S.me.money-=r.upkeep;q.lastProduction={ok:true,message:c.name+': üretim tamamlandı. Bakım gideri '+fmt(r.upkeep)+'₺.'};L('🏭 '+q.lastProduction.message,'ok');S.dirty=true;saveSoon();
+};
+ACT.stratPolicy=d=>{const q=strategyState(),k=d.key;if(!Object.prototype.hasOwnProperty.call(q.policy,k))return;q.policy[k]=clamp(q.policy[k]+stratNum(d.d),0,100);S.dirty=true;saveSoon();};
+ACT.stratDiplomacy=d=>{
+ if(!AI_S.includes(d.state)||!['trade','aid','insult'].includes(d.kind))return;
+ const r=window.BiladSystems.resolveDiplomacy({relation:relTo('A',d.state),trust:50,action:d.kind});if(!r.ok)return msg(r.error);
+ S.rel.A[d.state]=r.relation;S.rel[d.state].A=r.relation;L('🌐 '+nameOf(d.state)+' ile diplomatik eylem: ilişki '+Math.round(r.relation)+'.','info');S.dirty=true;saveSoon();
+};
+ACT.stratResearch=d=>{
+ const q=strategyState(),r=window.BiladSystems.researchStatus({id:d.id,tree:STRAT_TREE,nodes:q.research,points:q.researchPoints});if(!r.ok)return msg(r.error);
+ q.researchPoints=r.remaining;q.research[d.id]={done:true,at:S.t};L('🔬 '+STRAT_TREE[d.id].name+' araştırması tamamlandı.','ok');S.dirty=true;saveSoon();
+};
+ACT.stratSupply=()=>{
+ const q=strategyState(),r=window.BiladSystems.calculateLogistics({troops:Math.max(100,regOf('A').length*250),distance:250,supply:q.stock.grain||0});if(q.stock.grain<r.dailyNeed)return msg('Bir günlük ikmal için tahıl yetersiz.');
+ q.stock.grain=Math.round((q.stock.grain-r.dailyNeed)*100)/100;L('🚚 Bir günlük ikmal tüketildi: '+f1(r.dailyNeed)+' tahıl.','info');S.dirty=true;saveSoon();
+};
+if(window.BiladSystems){
+ const oldCraft=tabCraft;tabCraft=function(){return oldCraft()+stratProductionPanel()+stratResearchPanel();};
+ const oldState=tabState;tabState=function(){return oldState()+stratPolicyPanel()+stratDiplomacyPanel();};
+ const oldWar=tabWar;tabWar=function(){return oldWar()+stratLogisticsPanel();};
 }
 
 try{init();}catch(e){var m=document.getElementById("main");if(m)m.innerHTML="<pre style=\"white-space:pre-wrap;color:#f85149\">Hata: "+String(e&&e.stack||e)+"</pre>";}
