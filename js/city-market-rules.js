@@ -15,8 +15,8 @@
     stock.grain=round(Math.max(0,grainBefore-grainUsed));
     stock.goods=round(Math.max(0,goodsBefore-goodsUsed));
     const previous=s.previous||{};
-    const grainPrice=round(clamp(n(previous.grainPrice,1)+(1-grainCoverage)*.18-.025,.7,2.5));
-    const goodsPrice=round(clamp(n(previous.goodsPrice,1)+(1-goodsCoverage)*.15-.02,.7,2.5));
+    const grainPrice=round(clamp(n(previous.grainPrice,1)+(1-n(previous.grainPrice,1))*.08+(1-grainCoverage)*.18,.7,2.5));
+    const goodsPrice=round(clamp(n(previous.goodsPrice,1)+(1-n(previous.goodsPrice,1))*.08+(1-goodsCoverage)*.15,.7,2.5));
     const satisfactionDelta=round((coverage-.85)*8);
     const happiness=clamp(Math.round(n(previous.happiness,60)+satisfactionDelta),0,100);
     return {stock,grainNeed,goodsNeed,grainUsed,goodsUsed,grainShortage,goodsShortage,grainCoverage:round(grainCoverage),goodsCoverage:round(goodsCoverage),coverage,grainPrice,goodsPrice,satisfactionDelta,happiness};
