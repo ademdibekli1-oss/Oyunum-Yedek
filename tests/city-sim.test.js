@@ -29,3 +29,16 @@ test('city economy links population, infrastructure, tax and state stock',()=>{
   assert.ok(supplied.happiness>shortage.happiness);
   assert.ok(supplied.netRevenue<supplied.taxRevenue);
 });
+
+test('production workforce scales with population and built production facilities',()=>{
+  const low=metrics({idx:{d:4},b:{farm:2,mine:1}},100);
+  const high=metrics({idx:{d:4},b:{farm:2,mine:1}},10000);
+  assert.ok(low.workforceCoverage<high.workforceCoverage);
+  assert.equal(high.productionWorkers,135);
+  assert.equal(high.laborSupply,4200);
+});
+test('production facility maintenance is accounted for by production shifts, not generic city upkeep',()=>{
+  const plain=economy({idx:{d:5},b:{}},10000,{grain:10,goods:10},{taxRate:.15});
+  const farm=economy({idx:{d:5},b:{farm:3}},10000,{grain:10,goods:10},{taxRate:.15});
+  assert.equal(plain.publicCost,farm.publicCost);
+});
