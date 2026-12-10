@@ -8,6 +8,25 @@ test('logistics detects supply shortage',()=>{const r=S.calculateLogistics({dist
 
 test('facility levels scale output and input consumption',()=>{const one=S.runProduction({type:'farm',hours:8,level:1,stock:{}});const three=S.runProduction({type:'farm',hours:8,level:3,stock:{}});assert.equal(one.outputs.grain,4);assert.equal(three.outputs.grain,12);});
 test('industrial production consumes scaled inputs at higher facility levels',()=>{const r=S.runProduction({type:'workshop',hours:8,level:2,stock:{iron:10,coal:10}});assert.equal(r.ok,true);assert.equal(r.stock.iron,8);assert.equal(r.stock.coal,9);assert.equal(r.stock.tools,2.8);});
+test('built city facilities run automatically after each eight game hours',()=>{
+ const region={id:7,n:'Ova',state:'A',b:{farm:2,mine:1}};
+ const r=S.advanceFacilities({regions:[region],stock:{},clock:{},treasury:1000,elapsedHours:8});
+ assert.equal(r.stock.grain,8);assert.equal(r.stock.iron,1.5);assert.equal(r.stock.coal,1.2);
+ assert.equal(r.treasury,928);assert.equal(r.events.length,2);
+});
+test('automatic production preserves progress and stock when inputs or budget are missing',()=>{
+ const region={id:2,n:'Sanayi',state:'A',b:{workshop:1}};
+ const r=S.advanceFacilities({regions:[region],stock:{iron:0,coal:0},clock:{},treasury:1000,elapsedHours:8});
+ assert.equal(r.stock.tools,undefined);assert.equal(r.clock['2:workshop'],8);assert.equal(r.treasury,1000);
+ assert.equal(r.blocked.length,1);
+});
+test('automatic production carries partial shifts forward',()=>{
+ const region={id:1,n:'Tarla',state:'A',b:{farm:1}};
+ const a=S.advanceFacilities({regions:[region],stock:{},clock:{},treasury:100,elapsedHours:4});
+ const b=S.advanceFacilities({regions:[region],stock:a.stock,clock:a.clock,treasury:a.treasury,elapsedHours:4});
+ assert.equal(a.stock.grain,undefined);assert.equal(b.stock.grain,4);assert.equal(b.clock['1:farm'],0);
+});
+
 
 test('production output and upkeep scale down when a city lacks workers',()=>{
  const full=S.runProduction({type:'farm',hours:8,level:2,stock:{},workforceFactor:1});
