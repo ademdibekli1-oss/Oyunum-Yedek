@@ -82,7 +82,7 @@ function calculateLogistics(input){
  const readiness=clamp(Math.round((dailyNeed?Math.min(1,supply/dailyNeed):1)*100),0,100);
  return {dailyNeed,supplyDays:days,readiness,attrition:readiness<35?round((35-readiness)*.08):0,canMarch:readiness>=35};
 }
-const api=Object.freeze({RESOURCES,CHAINS,runProduction,calculatePolicy,researchStatus,resolveDiplomacy,calculateLogistics});
+const api=Object.freeze({RESOURCES,CHAINS,runProduction,advanceFacilities,calculatePolicy,researchStatus,resolveDiplomacy,calculateLogistics});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(root)root.BiladSystems=api;
 })(typeof window!=='undefined'?window:globalThis);
