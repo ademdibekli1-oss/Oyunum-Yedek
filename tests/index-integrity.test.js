@@ -51,10 +51,9 @@ test('static HTML element IDs are unique',()=>{
  assert.deepEqual(duplicates,[],'Duplicate static element IDs: '+duplicates.join(', '));
 });
 
-test('mobile navigation has a compact four-column layout and scrollable subnav',()=>{
+test('classic Rival Regions-style navigation remains a wrapping flex menu',()=>{
  const css=html.slice(0,html.indexOf('</style>'));
- assert.ok(css.includes('@media (max-width:560px)'),'mobile breakpoint missing');
- assert.ok(css.includes('grid-template-columns:repeat(4,minmax(0,1fr))'),'four-column layout missing');
- assert.ok(css.includes('nav>.subnav{')&&css.includes('overflow-x:auto'),'scrollable subnav missing');
- assert.ok(css.includes('safe-area-inset-bottom'),'safe-area padding missing');
+ assert.ok(css.includes('nav{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}'),'classic wrapping navigation missing');
+ assert.ok(!css.includes('grid-template-columns:repeat(4,minmax(0,1fr))'),'forced four-column grid must not be applied');
+ assert.ok(css.includes('nav>button{min-width:0;flex:1 1 14%'),'responsive navigation buttons missing');
 });
