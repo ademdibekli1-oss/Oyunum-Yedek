@@ -5,3 +5,6 @@ test('policy budgets and taxes remain bounded',()=>{const r=S.calculatePolicy({t
 test('research checks prerequisites and points',()=>{const tree={basic:{cost:10},advanced:{cost:20,requires:['basic']}};assert.equal(S.researchStatus({id:'advanced',tree,nodes:{},points:100}).ok,false);assert.equal(S.researchStatus({id:'advanced',tree,nodes:{basic:{done:true}},points:30}).remaining,10);});
 test('diplomacy changes relations within bounds',()=>{const r=S.resolveDiplomacy({relation:95,trust:80,action:'alliance'});assert.equal(r.relation,100);assert.equal(r.canAlliance,true);});
 test('logistics detects supply shortage',()=>{const r=S.calculateLogistics({distance:500,troops:10000,supply:10});assert.equal(r.canMarch,false);assert.ok(r.attrition>0);});
+
+test('facility levels scale output and input consumption',()=>{const one=S.runProduction({type:'farm',hours:8,level:1,stock:{}});const three=S.runProduction({type:'farm',hours:8,level:3,stock:{}});assert.equal(one.outputs.grain,4);assert.equal(three.outputs.grain,12);});
+test('industrial production consumes scaled inputs at higher facility levels',()=>{const r=S.runProduction({type:'workshop',hours:8,level:2,stock:{iron:10,coal:10}});assert.equal(r.ok,true);assert.equal(r.stock.iron,8);assert.equal(r.stock.coal,9);assert.equal(r.stock.tools,2.8);});
