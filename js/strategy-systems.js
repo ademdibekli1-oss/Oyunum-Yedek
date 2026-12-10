@@ -18,14 +18,14 @@ const CHAINS=Object.freeze({
 });
 function runProduction(input){
  const s=input||{},chain=CHAINS[s.type]; if(!chain)return {ok:false,error:'Bilinmeyen üretim tesisi.'};
- const hours=clamp(num(s.hours),0,24),level=clamp(Math.floor(num(s.level,1)),1,20);
- const stocks={...(s.stock||{})},factor=hours/8*level;
+ const hours=clamp(num(s.hours),0,24),level=clamp(Math.floor(num(s.level,1)),1,20),workforceFactor=clamp(num(s.workforceFactor,1),0,1);
+ const stocks={...(s.stock||{})},factor=hours/8*level*workforceFactor;
  const required={}; for(const [k,v] of Object.entries(chain.inputs))required[k]=round(v*factor);
  for(const [k,v] of Object.entries(required))if(num(stocks[k])<v)return {ok:false,error:'Yetersiz girdi: '+(RESOURCES[k]?.name||k),required};
  const outputs={};for(const [k,v] of Object.entries(chain.outputs))outputs[k]=round(v*factor);
  for(const [k,v] of Object.entries(required))stocks[k]=round(num(stocks[k])-v);
  for(const [k,v] of Object.entries(outputs))stocks[k]=round(num(stocks[k])+v);
- return {ok:true,stock:stocks,required,outputs,workers:chain.workers,upkeep:round(chain.upkeep*factor)};
+ return {ok:true,stock:stocks,required,outputs,workers:Math.ceil(chain.workers*level*hours/8*workforceFactor),workforceFactor,upkeep:round(chain.upkeep*factor)};
 }
 function calculatePolicy(input){
  const s=input||{},tax=clamp(num(s.taxRate,.15),0,.6),health=clamp(num(s.healthBudget,10),0,100);
