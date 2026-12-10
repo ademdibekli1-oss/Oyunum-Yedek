@@ -16,7 +16,26 @@
     const happiness=clamp(Math.round(35+health*.2+education*.13+Math.max(-12,Math.min(8,(1-housingRatio)*12))+dev*.8),0,100);
     return {population:pop,housingCapacity,housingUsed,housingRatio,housingLabel,health,education,jobsCapacity,employment,economy,happiness};
   }
-  const api=Object.freeze({metrics});
+  function economy(region,population,stock,policy){
+    const r=region||{},s=stock||{},p=policy||{},m=metrics(r,population);
+    const taxRate=clamp(Number(p.taxRate===undefined?.15:p.taxRate)||0,0,.6);
+    const buildings=r.b||{};
+    const buildingLevels=Object.values(buildings).reduce((a,v)=>a+Math.max(0,Number(v)||0),0);
+    const infrastructure=clamp((Number(r.idx&&r.idx.d)||0)*.035+(Number(r.dev)||0)*.025+(Number(buildings.power)||0)*.035+(Number(buildings.port)||0)*.025,0,.55);
+    const researchBonus=clamp(Number(p.industryBonus)||0,0,.3);
+    const grainNeed=Math.round(m.population/10000*.5*100)/100;
+    const goodsNeed=Math.round(m.population/10000*.15*100)/100;
+    const grainRatio=grainNeed?clamp((Number(s.grain)||0)/grainNeed,0,1):1;
+    const goodsRatio=goodsNeed?clamp((Number(s.goods)||0)/goodsNeed,0,1):1;
+    const supply=grainRatio*.7+goodsRatio*.3;
+    const incomeBase=m.population*(.12+m.economy*.003)*(1+infrastructure+researchBonus);
+    const taxRevenue=Math.round(incomeBase*taxRate*(.55+m.employment*.0045)*100)/100;
+    const publicCost=Math.round((m.population*.012+buildingLevels*18)*100)/100;
+    const netRevenue=Math.round((taxRevenue-publicCost)*100)/100;
+    const happiness=clamp(Math.round(m.happiness+(supply-.75)*12),0,100);
+    return {population:m.population,taxRate,infrastructure:Math.round(infrastructure*1000)/10,grainNeed,goodsNeed,grainRatio,goodsRatio,supply:Math.round(supply*1000)/10,taxRevenue,publicCost,netRevenue,happiness,employment:m.employment,economy:m.economy};
+  }
+  const api=Object.freeze({metrics,economy});
   if(typeof module!=='undefined'&&module.exports) module.exports=api;
   if(root) root.BiladCitySim=api;
 })(typeof window!=='undefined'?window:globalThis);
