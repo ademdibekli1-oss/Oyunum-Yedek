@@ -38,7 +38,7 @@ function advanceFacilities(input){
    if(!level){delete clock[key];continue;}
    clock[key]=Math.max(0,num(clock[key]))+elapsed;
    while(clock[key]>=8&&cycles<500){
-    const result=runProduction({type,hours:8,level,stock});
+    const result=runProduction({type,hours:8,level,stock,workforceFactor:clamp(num(region.workforceFactor,1),0,1)});
     if(!result.ok){clock[key]=8;blocked.push({region:region.n||String(region.id),regionId:region.id,type,reason:result.error});break;}
     if(treasury<result.upkeep){clock[key]=8;blocked.push({region:region.n||String(region.id),regionId:region.id,type,reason:'Devlet bütçesi vardiya giderini karşılamıyor.'});break;}
     Object.assign(stock,result.stock);treasury=round(treasury-result.upkeep);clock[key]=round(clock[key]-8);cycles++;
