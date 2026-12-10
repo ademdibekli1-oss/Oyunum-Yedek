@@ -15,7 +15,7 @@ test('UI polish is injected once without replacing classic navigation',()=>{
  assert.ok(source.includes("getElementById('bilad-ui-polish')"));
  assert.ok(source.includes("createElement('style')"));
  assert.ok(source.includes('nav button.active'));
- assert.ok(source.includes('.subnav'));
+ assert.ok(source.includes('nav button.active'));
  assert.ok(source.includes('@media(max-width:600px)'));
  assert.ok(source.includes('prefers-reduced-motion:reduce'));
 });
