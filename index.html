@@ -12118,8 +12118,9 @@ ACT.cityEconomyCollect=d=>{
  const q=strategyState();q.cityAccounts=q.cityAccounts||{};const a=q.cityAccounts[id]||(q.cityAccounts[id]={lastCollected:0,lifetime:0});
  if(a.lastCollected&&S.t-a.lastCollected<86400000)return msg('Bu şehrin 24 saatlik ekonomi dönemi henüz dolmadı.');
  const taxRate=clamp((stratNum(A().tax&&A().tax.inc)||15)/100,0,.6),industryBonus=q.research&&q.research.metallurgy&&q.research.metallurgy.done?.1:0;
- const eco=window.BiladCitySim.economy(r,cityPop(r),q.stock,{taxRate,industryBonus});
- q.stock.grain=Math.max(0,(q.stock.grain||0)-eco.grainNeed);q.stock.goods=Math.max(0,(q.stock.goods||0)-eco.goodsNeed);
+ const cityStock=a.stock&&Object.keys(a.stock).length?a.stock:q.stock;
+ const eco=window.BiladCitySim.economy(r,cityPop(r),cityStock,{taxRate,industryBonus});
+ cityStock.grain=Math.max(0,(cityStock.grain||0)-eco.grainNeed);cityStock.goods=Math.max(0,(cityStock.goods||0)-eco.goodsNeed);
  A().budget.money=Math.max(0,(Number(A().budget.money)||0)+eco.netRevenue);
  a.lastCollected=S.t;a.lifetime=Math.round(((a.lifetime||0)+eco.netRevenue)*100)/100;
  a.lastResult='Net '+fmt(eco.netRevenue)+'₺; tahıl '+f1(eco.grainNeed)+', tüketim malı '+f1(eco.goodsNeed)+' tüketildi.';
@@ -12199,7 +12200,7 @@ ACT.stratSupply=()=>{
  q.stock.grain=Math.round((q.stock.grain-r.dailyNeed)*100)/100;L('🚚 Bir günlük ikmal tüketildi: '+f1(r.dailyNeed)+' tahıl.','info');S.dirty=true;saveSoon();
 };
 if(window.BiladSystems){
- TABX.strategy=function(){return '<div class="panel"><h2>🏛️ Strateji Merkezi</h2><p class="hint">Yeni devlet yönetimi mekanikleri burada. Bu modül mevcut kişisel ekonomi ve savaş sistemlerinden ayrı çalışır.</p></div>'+stratProductionPanel()+stratResearchPanel()+stratPolicyPanel()+stratDiplomacyPanel()+stratLogisticsPanel();};
+ TABX.strategy=function(){return '<div class="panel"><h2>🏛️ Strateji Merkezi</h2><p class="hint">Yeni devlet yönetimi mekanikleri burada. Bu modül mevcut kişisel ekonomi ve savaş sistemlerinden ayrı çalışır.</p></div>'+stratProductionPanel()+stratResearchPanel()+stratPolicyPanel()+stratDiplomacyPanel()+stratIntercityTradePanel()+stratLogisticsPanel();};
  const oldCraft=tabCraft;tabCraft=function(){return oldCraft()+stratProductionPanel()+stratResearchPanel();};
  const oldState=tabState;tabState=function(){return oldState()+stratPolicyPanel()+stratDiplomacyPanel();};
  const oldWar=tabWar;tabWar=function(){return oldWar()+stratLogisticsPanel();};
