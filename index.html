@@ -11997,7 +11997,7 @@ function stratProductionPanel(){
  const facilities=['farm','sawmill','mine','workshop','factory'];
  const owned=regOf('A');
  let h='<div class="panel"><h2>🏭 Devlet üretim zinciri</h2><p class="hint">Üretim artık şehirlerde inşa edilmiş tesislere bağlı. Her tesis 8 saatlik vardiyada çalışır; ürünler devlet deposuna, bakım gideri devlet bütçesine yansır.</p><div class="grid">';
- Object.entries(api.RESOURCES).forEach(([k,v])=>{const price=window.BiladMarket?window.BiladMarket.normalizePrice(q.marketPrices&&q.marketPrices[k]||v.base,v.base):v.base;h+='<div class="card"><h3>'+v.name+'</h3><div class="big">'+fmt(q.stock[k]||0)+'</div><p class="dim">Piyasa fiyatı: '+fmt(price)+'₺ / birim</p><div class="btns">'+btn('Al 10','data-a="stratTrade" data-type="'+k+'" data-side="buy"','sm')+btn('Sat 10','data-a="stratTrade" data-type="'+k+'" data-side="sell",'sm')+'</div></div>';});
+ Object.entries(api.RESOURCES).forEach(([k,v])=>{const price=window.BiladMarket?window.BiladMarket.normalizePrice(q.marketPrices&&q.marketPrices[k]||v.base,v.base):v.base;h+='<div class="card"><h3>'+v.name+'</h3><div class="big">'+fmt(q.stock[k]||0)+'</div><p class="dim">Piyasa fiyatı: '+fmt(price)+'₺ / birim</p><div class="btns">'+btn('Al 10','data-a="stratTrade" data-type="'+k+'" data-side="buy"','sm')+btn('Sat 10','data-a="stratTrade" data-type="'+k+'" data-side="sell"','sm')+'</div></div>';});
  h+='</div><h2 style="margin-top:14px">Şehir tesisleri</h2>';
  if(!owned.length)h+='<p class="dim">Devlete bağlı şehir bulunamadı.</p>';
  owned.forEach(r=>{
