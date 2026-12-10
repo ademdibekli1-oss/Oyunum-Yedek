@@ -26,13 +26,23 @@
     const utilityCoverage=level(r,'power')?clamp(55+level(r,'power')*12,0,100):35;
     const serviceCoverage=Math.round((health+education+utilityCoverage)/3);
     const housingPressure=clamp(Math.round(housingRatio*100),0,250);
+    // Bölgeler mevcut bina kayıtlarından türetilir; kayıt şemasını değiştirmez.
+    const zoneDefs={residential:['house'],industrial:['farm','sawmill','mine','workshop','factory','power'],commercial:['port','airport'],public:['hospital','school','library'],security:['base','missile','spaceport','academy']};
+    const totalZoneLevels=Object.values(zoneDefs).reduce((sum,keys)=>sum+keys.reduce((n,key)=>n+level(r,key),0),0);
+    const zones={};
+    Object.entries(zoneDefs).forEach(([key,keys])=>{const buildings=keys.reduce((n,name)=>n+level(r,name),0);zones[key]={buildings,share:totalZoneLevels?Math.round(buildings/totalZoneLevels*100):0,coverage:clamp(Math.round(buildings*18),0,100)};});
+    zones.residential.capacity=housingCapacity;
+    zones.industrial.workers=productionWorkers;
+    zones.commercial.access=clamp(Math.round(level(r,'port')*18+level(r,'airport')*22),0,100);
+    zones.public.service=serviceCoverage;
+    zones.security.readiness=clamp(Math.round(level(r,'base')*14+level(r,'missile')*18+level(r,'spaceport')*12+level(r,'academy')*10),0,100);
     const dailyGrowthPotential=clamp(Math.round((happiness-50)*.025+(100-housingPressure)*.008),-2,2);
     let cityStatus='Dengeli';
     if(housingRatio>1)cityStatus='Konut yetersiz';
     else if(unemploymentRate>25)cityStatus='İşsizlik baskısı';
     else if(serviceCoverage<35)cityStatus='Hizmet açığı';
     else if(happiness>=75&&infrastructure>=55)cityStatus='Gelişen şehir';
-    return {population:pop,housingCapacity,housingUsed,housingRatio,housingLabel,housingPressure,health,education,jobsCapacity,employment,economy,happiness,laborSupply,productionWorkers,workforceCoverage,estimatedEmployed,unemployed,unemploymentRate,infrastructure,utilityCoverage,serviceCoverage,dailyGrowthPotential,cityStatus};
+    return {population:pop,housingCapacity,housingUsed,housingRatio,housingLabel,housingPressure,health,education,jobsCapacity,employment,economy,happiness,laborSupply,productionWorkers,workforceCoverage,estimatedEmployed,unemployed,unemploymentRate,infrastructure,utilityCoverage,serviceCoverage,zones,dailyGrowthPotential,cityStatus};
   }
   function economy(region,population,stock,policy){
     const r=region||{},s=stock||{},p=policy||{},m=metrics(r,population);
