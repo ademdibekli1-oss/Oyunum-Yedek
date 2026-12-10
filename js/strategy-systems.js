@@ -19,7 +19,7 @@ const CHAINS=Object.freeze({
 function runProduction(input){
  const s=input||{},chain=CHAINS[s.type]; if(!chain)return {ok:false,error:'Bilinmeyen üretim tesisi.'};
  const hours=clamp(num(s.hours),0,24),level=clamp(Math.floor(num(s.level,1)),1,20);
- const stocks={...(s.stock||{})},factor=hours/8*(1+(level-1)*.08);
+ const stocks={...(s.stock||{})},factor=hours/8*level;
  const required={}; for(const [k,v] of Object.entries(chain.inputs))required[k]=round(v*factor);
  for(const [k,v] of Object.entries(required))if(num(stocks[k])<v)return {ok:false,error:'Yetersiz girdi: '+(RESOURCES[k]?.name||k),required};
  const outputs={};for(const [k,v] of Object.entries(chain.outputs))outputs[k]=round(v*factor);
