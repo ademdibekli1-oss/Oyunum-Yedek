@@ -12121,6 +12121,39 @@ if(window.BiladSystems){
  };
 })();
 
+
+/* v103: boş ekran koruması — render hatası kullanıcıya görünür, ana sayfa yedek olarak açılır */
+(function(){
+  var _render=render;
+  function showRenderError(err){
+    var main=document.getElementById('main');
+    if(!main)return;
+    main.innerHTML='<section class="panel"><h2>⚠️ Oyun ekranı yüklenemedi</h2><p class="hint">Arayüz oluşturulurken bir hata oluştu. Hata ayrıntısı aşağıda; bu kayıt sorunu düzeltmek için kullanılacak.</p><pre id="biladRenderError" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:42vh;overflow:auto;background:var(--bg2);padding:10px;border-radius:8px;color:#ff8b8b;font-size:11px"></pre><div class="btns"><button class="act" onclick="location.reload()">Yeniden yükle</button><button class="act gold" onclick="localStorage.removeItem('bilad_render_diagnostic');location.reload()">Tanılama kaydını temizle</button></div></section>';
+    var pre=document.getElementById('biladRenderError');
+    if(pre)pre.textContent=String(err&&err.stack||err||'Bilinmeyen render hatası');
+    try{localStorage.setItem('bilad_render_diagnostic',pre?pre.textContent:String(err));}catch(e){}
+  }
+  render=function(){
+    try{
+      var out=_render.apply(this,arguments);
+      var main=document.getElementById('main');
+      if(main&&!main.innerHTML.trim()){
+        try{
+          var backup=typeof tabHome==='function'?tabHome():'';
+          if(backup&&backup.trim()){main.innerHTML=backup;try{tickUI();}catch(e){}}
+          else showRenderError(new Error('Ana içerik boş döndü. Aktif sekme: '+(UI&&UI.tab)));
+        }catch(e){showRenderError(e);}
+      }
+      return out;
+    }catch(e){showRenderError(e);return;}
+  };
+  window.addEventListener('error',function(e){
+    if(e&&e.error&&document.getElementById('main')&&!document.getElementById('biladRenderError')){
+      try{localStorage.setItem('bilad_last_runtime_error',String(e.error.stack||e.message));}catch(x){}
+    }
+  });
+})();
+
 try{init();}catch(e){var m=document.getElementById("main");if(m)m.innerHTML="<pre style=\"white-space:pre-wrap;color:#f85149\">Hata: "+String(e&&e.stack||e)+"</pre>";}
 window.addEventListener("error",function(ev){var m=document.getElementById("alerts");if(m&&!m.dataset.err){m.dataset.err=1;m.innerHTML+="<div class=\"al bad\">Hata: "+ev.message+"</div>";}});
 </script>
