@@ -38,13 +38,20 @@
     zones.commercial.access=clamp(Math.round(level(r,'port')*18+level(r,'airport')*22),0,100);
     zones.public.service=serviceCoverage;
     zones.security.readiness=clamp(Math.round(level(r,'base')*14+level(r,'missile')*18+level(r,'spaceport')*12+level(r,'academy')*10),0,100);
+    const industrialLevels=['farm','sawmill','mine','workshop','factory'].reduce((sum,key)=>sum+level(r,key),0);
+    const industrialEfficiency=clamp(1+infrastructure*.001+zones.commercial.access*.0005+Math.min(industrialLevels,10)*.005,1,1.2);
+    const tradeBonus=clamp(zones.commercial.access*.001,0,.1);
+    const serviceBonus=clamp(Math.max(0,serviceCoverage-55)*.06,0,3);
+    zones.industrial.efficiency=industrialEfficiency;
+    zones.commercial.taxBonus=tradeBonus;
+    zones.public.happinessBonus=serviceBonus;
     const dailyGrowthPotential=clamp(Math.round((happiness-50)*.025+(100-housingPressure)*.008),-2,2);
     let cityStatus='Dengeli';
     if(housingRatio>1)cityStatus='Konut yetersiz';
     else if(unemploymentRate>25)cityStatus='İşsizlik baskısı';
     else if(serviceCoverage<35)cityStatus='Hizmet açığı';
     else if(happiness>=75&&infrastructure>=55)cityStatus='Gelişen şehir';
-    return {population:pop,housingCapacity,housingUsed,housingRatio,housingLabel,housingPressure,health,education,jobsCapacity,employment,economy,happiness,laborSupply,productionWorkers,workforceCoverage,estimatedEmployed,unemployed,unemploymentRate,infrastructure,utilityCoverage,serviceCoverage,zones,dailyGrowthPotential,cityStatus};
+    return {population:pop,housingCapacity,housingUsed,housingRatio,housingLabel,housingPressure,health,education,jobsCapacity,employment,economy,happiness,laborSupply,productionWorkers,workforceCoverage,estimatedEmployed,unemployed,unemploymentRate,infrastructure,utilityCoverage,serviceCoverage,zones,industrialEfficiency,tradeBonus,serviceBonus,dailyGrowthPotential,cityStatus};
   }
   function economy(region,population,stock,policy){
     const r=region||{},s=stock||{},p=policy||{},m=metrics(r,population);
@@ -57,14 +64,14 @@
     const grainRatio=grainNeed?clamp(safe(s.grain)/grainNeed,0,1):1;
     const goodsRatio=goodsNeed?clamp(safe(s.goods)/goodsNeed,0,1):1;
     const supply=grainRatio*.7+goodsRatio*.3;
-    const incomeBase=m.population*(.12+m.economy*.003)*(1+infrastructureFactor+researchBonus);
+    const incomeBase=m.population*(.12+m.economy*.003)*(1+infrastructureFactor+researchBonus+m.tradeBonus+(m.industrialEfficiency-1));
     const taxRevenue=Math.round(incomeBase*taxRate*(.55+m.employment*.0045)*100)/100;
     const productionKeys=['farm','sawmill','mine','workshop','factory'];
     const nonProductionLevels=Object.entries(buildings).reduce((sum,[key,value])=>sum+(productionKeys.includes(key)?0:Math.max(0,safe(value))),0);
     const publicCost=Math.round((m.population*.012+nonProductionLevels*18)*100)/100;
     const netRevenue=Math.round((taxRevenue-publicCost)*100)/100;
-    const happiness=clamp(Math.round(m.happiness+(supply-.75)*12),0,100);
-    return {population:m.population,taxRate,infrastructure:Math.round(infrastructureFactor*1000)/10,grainNeed,goodsNeed,grainRatio,goodsRatio,supply:Math.round(supply*1000)/10,taxRevenue,publicCost,netRevenue,happiness,employment:m.employment,economy:m.economy,laborSupply:m.laborSupply,productionWorkers:m.productionWorkers,workforceCoverage:m.workforceCoverage,unemployed:m.unemployed,unemploymentRate:m.unemploymentRate};
+    const happiness=clamp(Math.round(m.happiness+m.serviceBonus+(supply-.75)*12),0,100);
+    return {population:m.population,taxRate,infrastructure:Math.round(infrastructureFactor*1000)/10,grainNeed,goodsNeed,grainRatio,goodsRatio,supply:Math.round(supply*1000)/10,taxRevenue,publicCost,netRevenue,happiness,employment:m.employment,economy:m.economy,laborSupply:m.laborSupply,productionWorkers:m.productionWorkers,workforceCoverage:m.workforceCoverage,unemployed:m.unemployed,unemploymentRate:m.unemploymentRate,industrialEfficiency:m.industrialEfficiency,tradeBonus:m.tradeBonus,serviceBonus:m.serviceBonus};
   }
   const api=Object.freeze({metrics,economy});
   if(typeof module!=='undefined'&&module.exports) module.exports=api;
