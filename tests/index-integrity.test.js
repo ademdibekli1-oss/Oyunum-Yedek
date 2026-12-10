@@ -53,8 +53,8 @@ test('static HTML element IDs are unique',()=>{
 
 test('mobile navigation has a compact four-column layout and scrollable subnav',()=>{
  const css=html.slice(0,html.indexOf('</style>'));
- assert.match(css,/@media\\s*\\(max-width:\\s*560px\\)/);
- assert.match(css,/grid-template-columns:\\s*repeat\\(4,minmax\\(0,1fr\\)\\)/);
- assert.match(css,/nav>\\.subnav[\\s\\S]*?overflow-x:\\s*auto/);
+ assert.match(css,/@media\s*\(max-width:\s*560px\)/);
+ assert.match(css,/grid-template-columns:\s*repeat\(4,minmax\(0,1fr\)\)/);
+ assert.match(css,/nav>\.subnav[\s\\S]*?overflow-x:\s*auto/);
  assert.match(css,/safe-area-inset-bottom/);
 });
