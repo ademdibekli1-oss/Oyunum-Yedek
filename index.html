@@ -152,7 +152,7 @@ main{border-top:3px solid var(--red)}
 <script src="js/factory-rules.js?v=1"></script>
 <script src="js/city-sim.js?v=3"></script>
 <script src="js/city-market-rules.js?v=1"></script>
-<script src="js/strategy-systems.js?v=4"></script>
+<script src="js/strategy-systems.js?v=5"></script>
 <script src="js/npc-simulation.js?v=1"></script>
 <script>
 "use strict";
@@ -12083,7 +12083,7 @@ if(window.BiladSystems){
  const previous=integrate;
  integrate=function(ms){
   previous.apply(this,arguments);
-  const q=strategyState(),result=api.advanceFacilities({regions:regOf('A'),stock:q.stock,clock:q.productionClock||{},treasury:A().budget.money,elapsedHours:Math.max(0,Number(ms)||0)/HOUR});
+  const q=strategyState(),result=api.advanceFacilities({regions:regOf('A').map(r=>Object.assign({},r,{workforceFactor:window.BiladCitySim.metrics(r,cityPop(r)).workforceCoverage})),stock:q.stock,clock:q.productionClock||{},treasury:A().budget.money,elapsedHours:Math.max(0,Number(ms)||0)/HOUR});
   q.stock=result.stock;q.productionClock=result.clock;A().budget.money=result.treasury;
   q.productionBlocked=q.productionBlocked||{};
   result.blocked.forEach(b=>{
