@@ -8,3 +8,12 @@ test('logistics detects supply shortage',()=>{const r=S.calculateLogistics({dist
 
 test('facility levels scale output and input consumption',()=>{const one=S.runProduction({type:'farm',hours:8,level:1,stock:{}});const three=S.runProduction({type:'farm',hours:8,level:3,stock:{}});assert.equal(one.outputs.grain,4);assert.equal(three.outputs.grain,12);});
 test('industrial production consumes scaled inputs at higher facility levels',()=>{const r=S.runProduction({type:'workshop',hours:8,level:2,stock:{iron:10,coal:10}});assert.equal(r.ok,true);assert.equal(r.stock.iron,8);assert.equal(r.stock.coal,9);assert.equal(r.stock.tools,2.8);});
+
+test('production output and upkeep scale down when a city lacks workers',()=>{
+ const full=S.runProduction({type:'farm',hours:8,level:2,stock:{},workforceFactor:1});
+ const half=S.runProduction({type:'farm',hours:8,level:2,stock:{},workforceFactor:.5});
+ assert.equal(full.outputs.grain,8);
+ assert.equal(half.outputs.grain,4);
+ assert.equal(half.upkeep,12);
+ assert.equal(half.workers,40);
+});
