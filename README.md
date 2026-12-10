@@ -23,3 +23,13 @@ node --test tests/*.test.js
 - `js/strategy-systems.js`: üretim zinciri, kamu politikaları, araştırma ön koşulları, diplomasi ilişkileri ve askerî ikmal hesapları.
 - `tests/strategy-systems.test.js`: girdi tüketimi, ön koşul, sınır ve ikmal testleri.
 - Bu çekirdek mevcut kayıtları değiştirmez; ana arayüze bağlama bir sonraki entegrasyon adımıdır.
+
+## Arayüz entegrasyonu
+- Yeni devlet üretim zinciri ve stratejik stoklar **Üretim** sekmesinin altına eklendi; kişisel fabrika/depo kayıtlarından ayrıdır.
+- Kamu politikası önizlemesi ve diplomatik ilişki eylemleri **Devlet** sekmesine eklendi.
+- İkmal hesaplayıcısı **Savaş** sekmesine eklendi.
+- Devlet araştırmaları Üretim sekmesinde bulunur; puan ve ön koşul denetimi yapılır.
+- Yeni veriler mevcut kayıt nesnesine strategic alanı olarak eklenir; eski kayıtlar için varsayılan değerler ilk kullanımda oluşturulur.
+- Service worker önbelleği bilad-v91 sürümüne yükseltildi ve yeni modül önbelleğe eklendi.
+
+Entegrasyon mevcut savaş, vergi kanunu, kişisel fabrika ve pazar mekaniklerinin yerine geçmez; bunlarla karışmaması için ayrı prototip stokları kullanır. Tarayıcı tarafında JavaScript sözdizimi kontrol edildi; gerçek cihazda oynanış ve Node.js test çalıştırması henüz yapılmadı.
