@@ -1182,14 +1182,13 @@ const GROUPS=[
   ['store','📦 Depo',[['store','Depo'],['mkt','Pazar'],['craft','Üretim'],['bank','🏦 Banka']]],
   ['work','⛏️ Çalışma',[['work','Çalış'],['auto','⚙️ Otomatik']]],
   ['war','⚔️ Savaşlar',[['war','Savaş'],['state','Devlet'],['party','Parti']]],
-  ['strategy','🏛️ Strateji',[['strategy','Strateji Merkezi']]],
-  ['prof','👤 Profil',[['char','Profil'],['set','Ayarlar'],['guide','Rehber'],['net','Hesap']]]];
+  ['prof','👤 Profil',[['char','Profil'],['set','Ayarlar'],['guide','Rehber'],['archive','Arşiv'],['net','Hesap']]]];
 const groupOf=t=>GROUPS.find(g=>g[2].some(x=>x[0]===t))||GROUPS[0];
 function renderNav(){
   const all=GROUPS;
   const qb=(typeof questBadge==='function')?questBadge():0;const cg=groupOf(UI.tab),unread=(typeof CHAT!=='undefined')?((CHAT.unread||0)+(CHAT.dmUnread||0)):0;
   let h=all.map(g=>`<button class="${g[0]===cg[0]?'active':''}" data-a="tab" data-t="${g[0]===cg[0]?UI.tab:g[2][0][0]}"><i>${g[1].split(' ')[0]}</i>${g[1].split(' ').slice(1).join(' ')}${g[0]==='home'&&qb?` <span class="owner" style="background:#da3633;color:#fff">${qb}</span>`:''}${g[0]==='paper'&&unread?` <span class="owner" style="background:#da3633;color:#fff">${unread}</span>`:''}</button>`).join('');
-  const vis=cg[2].filter(t=>t[2]!=='adm'||isAdminUI());if(vis.length>1)h+=`<div class="subnav">${vis.map(t=>`<button class="${UI.tab===t[0]?'on':''}" data-a="tab" data-t="${t[0]}">${t[1]}${t[0]==='quest'&&qb?` <span class="owner" style="background:#da3633;color:#fff">${qb}</span>`:''}${t[0]==='chat'&&unread?` <span class="owner" style="background:#da3633;color:#fff">${unread}</span>`:''}</button>`).join('')}</div>`;
+  const vis=cg[2].filter(t=>t[0]!==cg[0]&&(t[2]!=='adm'||isAdminUI()));if(vis.length>1)h+=`<div class="subnav">${vis.map(t=>`<button class="${UI.tab===t[0]?'on':''}" data-a="tab" data-t="${t[0]}">${t[1]}${t[0]==='quest'&&qb?` <span class="owner" style="background:#da3633;color:#fff">${qb}</span>`:''}${t[0]==='chat'&&unread?` <span class="owner" style="background:#da3633;color:#fff">${unread}</span>`:''}</button>`).join('')}</div>`;
   $('nav').innerHTML=h;
   try{document.documentElement.style.setProperty('--navh',$('nav').offsetHeight+'px');}catch(e){}
 }
@@ -1409,7 +1408,7 @@ function tabLog(){
 
 function render(){
   renderNav();alerts();
-  const fn={elect:(typeof tabElect==='function'?tabElect:null),strategy:()=>typeof TABX.strategy==='function'?TABX.strategy():'<div class="panel"><h2>🏛️ Strateji Merkezi</h2><p class="hint">Strateji modülü yüklenemedi. Sayfayı yenileyip tekrar deneyin.</p></div>',char:tabChar,work:tabWork,store:tabStore,craft:tabCraft,map:tabMap,home:tabHome,art:tabArt,bank:tabBank,state:tabState,party:tabParty,war:tabWar,paper:tabPaper,log:tabLog,net:tabNet,adm:tabAdm,world:tabWorld,chat:tabChat,mkt:tabMkt,lb:tabLb,quest:tabQuest,sw:tabSW,guide:tabGuide,bots:tabBots,ally:tabAlly,auto:tabAuto,spy:tabSpy,set:tabSettings}[UI.tab]||TABX[UI.tab];
+  const fn={elect:(typeof tabElect==='function'?tabElect:null),strategy:()=>typeof TABX.strategy==='function'?TABX.strategy():'<div class="panel"><h2>🏛️ Strateji Merkezi</h2><p class="hint">Strateji modülü yüklenemedi. Sayfayı yenileyip tekrar deneyin.</p></div>',char:tabChar,work:tabWork,store:tabStore,craft:tabCraft,map:tabMap,home:tabHome,art:tabArt,bank:tabBank,state:tabState,party:tabParty,war:tabWar,paper:tabPaper,log:tabLog,net:tabNet,adm:tabAdm,world:tabWorld,chat:tabChat,mkt:tabMkt,lb:tabLb,quest:tabQuest,sw:tabSW,guide:tabGuide,bots:tabBots,ally:tabAlly,auto:tabAuto,spy:tabSpy,set:tabSettings,archive:tabArchive}[UI.tab]||TABX[UI.tab];
   const keep={},act=document.activeElement&&document.activeElement.id;
   $('main').querySelectorAll('input[id]:not([type=file]),select[id],textarea[id]').forEach(e=>{keep[e.id]=e.value;});
   $('main').innerHTML=(typeof isBanned==='function'&&isBanned())?banScreen():fn();
@@ -3406,6 +3405,15 @@ ACT.prefSet=d=>{
   if(k==='snd'&&v)tone(660,0.09),tone(880,0.12,0.09);
   if(k==='vib'&&v){try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}}
 };
+function tabArchive(){
+  const items=[
+    {name:'Tekrarlanan Strateji menüsü',where:'Ana gezinme',why:'Strateji Merkezi iki ayrı menü grubu olarak tanımlanmıştı. Tek bir giriş bırakıldı.'},
+    {name:'Ana sekmenin alt menüde tekrar gösterilmesi',where:'Tüm gezinme grupları',why:'Grup düğmesi zaten ilk sekmeyi açıyordu. Aynı hedefin ikinci düğmesi kaldırıldı.'}
+  ];
+  return '<div class="panel"><h2>Arşiv / Çöp</h2><p class="hint">Buraya taşınan öğeler oyundan kalıcı olarak silinmez. Şimdilik pasif tutulurlar; gerekirse yeniden etkinleştirilebilirler.</p>'+
+    items.map(x=>'<div class="card"><h3>'+esc(x.name)+'</h3><p><b>Yer:</b> '+esc(x.where)+'</p><p>'+esc(x.why)+'</p><span class="dim">Durum: arşivde · oyun kayıtlarına dokunulmadı</span></div>').join('')+
+    '<p class="hint">Arşiv yalnızca arayüz öğelerini listeler. Oyuncu kayıtları, kaynaklar, şehirler ve ilerleme verileri bu işlemde değiştirilmedi.</p></div>';
+}
 function tabSettings(){
   const o=(k,v,label)=>btn(label,`data-a="prefSet" data-k="${k}" data-v="${v}"`,String(PREF[k])===String(v)?'gold':'sm');
   return `<div class="panel"><h2>🎛️ Ayarlar</h2>
