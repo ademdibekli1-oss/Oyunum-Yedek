@@ -41,3 +41,11 @@ test('automatic city production scales with available workers',()=>{
  const r=S.advanceFacilities({regions:[region],stock:{},clock:{},treasury:1000,elapsedHours:8});
  assert.equal(r.stock.grain,4);assert.equal(r.treasury,988);
 });
+
+test('automatic city production respects each city workforce coverage',()=>{
+ const region={id:9,n:'Küçük Ova',state:'A',b:{farm:2},workforceFactor:.25};
+ const r=S.advanceFacilities({regions:[region],stock:{},clock:{},treasury:1000,elapsedHours:8});
+ assert.equal(r.stock.grain,2);
+ assert.equal(r.treasury,994);
+ assert.equal(r.events[0].upkeep,6);
+});
