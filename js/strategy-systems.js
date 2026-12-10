@@ -51,6 +51,17 @@ function advanceFacilities(input){
  }
  return {stock,clock,treasury,events,blocked,cycles};
 }
+function calculateIntercityTrade(input){
+ const s=input||{},distance=clamp(num(s.distance),0,20000),quantity=round(Math.max(0,num(s.quantity))),stock=Math.max(0,num(s.stock)),unitPrice=Math.max(0,num(s.unitPrice)),capacity=clamp(num(s.capacity,500),0,5000),treasury=Math.max(0,num(s.treasury)),bonus=clamp(num(s.logisticsBonus),0,.5);
+ const lossRate=clamp(distance/20000,0,.08),loss=round(quantity*lossRate),delivered=round(quantity-loss);
+ const transportCost=round(quantity*unitPrice*(.01+distance/10000)*(1-bonus));
+ let error='';
+ if(!(quantity>0))error='Sevk miktarı sıfırdan büyük olmalı.';
+ else if(quantity>capacity)error='Sevk miktarı rota kapasitesini aşıyor (azami '+capacity+' birim).';
+ else if(stock<quantity)error='Kaynak depoda yeterli kaynak yok.';
+ else if(treasury<transportCost)error='Lojistik gideri için devlet bütçesi yetersiz.';
+ return {ok:!error,error,distance,quantity,loss,lossRate,delivered,transportCost,capacity,logisticsBonus:bonus};
+}
 function calculatePolicy(input){
  const s=input||{},tax=clamp(num(s.taxRate,.15),0,.6),health=clamp(num(s.healthBudget,10),0,100);
  const education=clamp(num(s.educationBudget,10),0,100),welfare=clamp(num(s.welfareBudget,5),0,100);
@@ -84,7 +95,7 @@ function calculateLogistics(input){
  const readiness=clamp(Math.round((dailyNeed?Math.min(1,supply/dailyNeed):1)*100),0,100);
  return {dailyNeed,supplyDays:days,readiness,attrition:readiness<35?round((35-readiness)*.08):0,canMarch:readiness>=35};
 }
-const api=Object.freeze({RESOURCES,CHAINS,runProduction,advanceFacilities,calculatePolicy,researchStatus,resolveDiplomacy,calculateLogistics});
+const api=Object.freeze({RESOURCES,CHAINS,runProduction,advanceFacilities,calculatePolicy,researchStatus,resolveDiplomacy,calculateLogistics,calculateIntercityTrade});
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(root)root.BiladSystems=api;
 })(typeof window!=='undefined'?window:globalThis);
