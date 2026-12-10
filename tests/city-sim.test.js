@@ -42,3 +42,29 @@ test('production facility maintenance is accounted for by production shifts, not
   const farm=economy({idx:{d:5},b:{farm:3}},10000,{grain:10,goods:10},{taxRate:.15});
   assert.equal(plain.publicCost,farm.publicCost);
 });
+
+test('city report connects housing, employment and infrastructure into a status',()=>{
+  const developed={idx:{h:8,e:8,d:8},dev:7,b:{hospital:2,school:2,house:3,power:2,port:1,farm:2,factory:1}};
+  const m=metrics(developed,18000);
+  assert.ok(m.housingCapacity>18000);
+  assert.ok(m.infrastructure>0);
+  assert.ok(m.serviceCoverage>0);
+  assert.equal(m.productionWorkers,170);
+  assert.ok(m.estimatedEmployed<=m.laborSupply);
+  assert.ok(m.unemploymentRate>=0&&m.unemploymentRate<=100);
+  assert.equal(m.cityStatus,'Gelişen şehir');
+});
+test('overcrowded city reports housing pressure and constrained growth',()=>{
+  const m=metrics({idx:{h:1,e:1,d:0},dev:0,b:{}},50000);
+  assert.equal(m.cityStatus,'Konut yetersiz');
+  assert.ok(m.housingPressure>100);
+  assert.ok(m.dailyGrowthPotential<0);
+});
+test('city economy exposes labor stress without changing tax arithmetic',()=>{
+  const region={idx:{h:5,e:6,d:6},dev:2,b:{farm:1,factory:5}};
+  const m=metrics(region,1000);
+  const eco=economy(region,1000,{grain:1,goods:1},{taxRate:.15});
+  assert.equal(eco.unemployed,m.unemployed);
+  assert.equal(eco.unemploymentRate,m.unemploymentRate);
+  assert.ok(eco.taxRevenue>=0);
+});
