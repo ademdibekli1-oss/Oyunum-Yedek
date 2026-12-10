@@ -200,7 +200,7 @@ main{border-top:3px solid var(--red)}
 <script src="js/economy-rules.js?v=1"></script>
 <script src="js/factory-rules.js?v=1"></script>
 <script src="js/city-sim.js?v=6"></script>
-<script src="js/strategy-systems.js?v=7"></script>
+<script src="js/strategy-systems.js?v=8"></script>
 <script src="js/npc-simulation.js?v=1"></script>
 <script>
 "use strict";
@@ -12094,6 +12094,20 @@ function stratDiplomacyPanel(){
  AI_S.filter(x=>x!=='O'&&regOf(x).length).forEach(x=>{const rel=relTo('A',x);h+='<div class="card"><h3>'+esc(nameOf(x))+'</h3><p>İlişki: <b class="'+(rel>=0?'ok':'bad')+'">'+Math.round(rel)+'</b></p><div class="btns">'+btn('Ticaret','data-a="stratDiplomacy" data-state="'+x+'" data-kind="trade"','sm')+btn('Yardım','data-a="stratDiplomacy" data-state="'+x+'" data-kind="aid"','sm')+btn('Hakaret','data-a="stratDiplomacy" data-state="'+x+'" data-kind="insult"','sm')+'</div></div>';});
  return h+'</div></div>';
 }
+function stratIntercityTradePanel(){
+ const q=strategyState(),owned=regOf('A').slice().sort((a,b)=>String(a.n).localeCompare(String(b.n),'tr'));
+ if(!owned.length)return '<div class="panel"><h2>🚚 Şehirler arası ticaret</h2><p class="dim">Sevkiyat için devlete bağlı en az bir şehir gerekli.</p></div>';
+ const cityOpts=owned.map(r=>[r.id,r.n]),sourceOpts=[['__depot','🏛️ Devlet deposu'],...cityOpts];
+ const destOpts=cityOpts;
+ const resourceOpts=Object.entries(window.BiladSystems.RESOURCES).map(([k,v])=>[k,v.name]);
+ const first=owned[0].id,second=owned.length>1?owned[1].id:owned[0].id;
+ const history=(q.tradeRoutes||[]).slice(0,5);
+ let h='<div class="panel"><h2>🚚 Şehirler arası ticaret ve lojistik</h2><p class="hint">Devlet deposundan şehirlere kaynak aktar; şehir depolarında biriken kaynakları diğer şehirlere gönder. Mesafe taşıma kaybını ve maliyeti artırır. Her sevkiyatın kapasitesi şehir altyapısına ve lojistik araştırmasına bağlıdır.</p><div class="card"><div class="grid"><div><label for="stratRouteFrom">Kaynak</label>'+sel('stratRouteFrom',sourceOpts,'__depot')+'</div><div><label for="stratRouteTo">Hedef şehir</label>'+sel('stratRouteTo',destOpts,second)+'</div><div><label for="stratRouteResource">Kaynak türü</label>'+sel('stratRouteResource',resourceOpts,'grain')+'</div><div><label for="stratRouteQty">Sevk miktarı</label><input id="stratRouteQty" type="number" min="1" max="5000" step="1" value="50"></div></div><div class="btns">'+btn('Sevkiyatı gerçekleştir','data-a="stratIntercityShip"','blue')+'</div><p class="dim">Sevkiyat, kaynak depodan anında düşer; mesafeye göre küçük bir kayıp ve devlet bütçesinden lojistik gideri uygulanır.</p></div>';
+ if(history.length){h+='<div class="card"><h3>Son sevkiyatlar</h3>';history.forEach(x=>{h+='<p>'+esc(x.from)+' → '+esc(x.to)+' · '+esc(x.resource)+' '+fmt(x.sent)+' gönderildi, '+fmt(x.delivered)+' ulaştı · '+fmt(x.cost)+'₺</p>';});h+='</div>';}
+ h+='<div class="grid">';
+ owned.forEach(r=>{const a=q.cityAccounts&&q.cityAccounts[r.id],stock=a&&a.stock||{};const total=Object.values(stock).reduce((n,v)=>n+Math.max(0,Number(v)||0),0);const infra=window.BiladCitySim.metrics(r,cityPop(r)).infrastructure;h+='<div class="card"><h3>🏙️ '+esc(r.n)+'</h3><p>Altyapı: %'+infra+' · Şehir deposu: '+fmt(total)+' birim</p><p class="dim">'+Object.entries(window.BiladSystems.RESOURCES).filter(([k])=>Number(stock[k])>0).map(([k,v])=>v.name+' '+fmt(stock[k])).join(' · ')+'</p></div>';});
+ h+='</div></div>';return h;
+}
 function stratLogisticsPanel(){
  const q=strategyState(),troops=Math.max(100,regOf('A').length*250),r=window.BiladSystems.calculateLogistics({troops,distance:250,supply:q.stock.grain||0});
  return '<div class="panel"><h2>🚚 Askerî ikmal simülasyonu</h2><div class="card"><p>Kuvvet: <b>'+fmt(troops)+'</b> · Rota: <b>250</b></p><p>Günlük tahıl ihtiyacı: <b>'+f1(r.dailyNeed)+'</b> · Stok: <b>'+fmt(q.stock.grain)+'</b></p><p>İkmal süresi: <b>'+f1(r.supplyDays)+' gün</b> · Hazırlık: <b class="'+(r.readiness<35?'bad':'ok')+'">%'+r.readiness+'</b></p><p class="dim">'+(r.canMarch?'İkmal seviyesi yeterli.':'İkmal yetersiz; yürüyüş önerilmez.')+(r.attrition?' Tahmini yıpranma: %'+f1(r.attrition):'')+'</p><div class="btns">'+btn('1 günlük ikmal tüket','data-a="stratSupply"','',!r.canMarch||q.stock.grain<r.dailyNeed)+'</div></div></div>';
@@ -12149,6 +12163,36 @@ ACT.stratDiplomacy=d=>{
 ACT.stratResearch=d=>{
  const q=strategyState(),r=window.BiladSystems.researchStatus({id:d.id,tree:STRAT_TREE,nodes:q.research,points:q.researchPoints});if(!r.ok)return msg(r.error);
  q.researchPoints=r.remaining;q.research[d.id]={done:true,at:S.t};L('🔬 '+STRAT_TREE[d.id].name+' araştırması tamamlandı.','ok');S.dirty=true;saveSoon();
+};
+ACT.stratIntercityShip=()=>{
+ const q=strategyState(),fromEl=document.getElementById('stratRouteFrom'),toEl=document.getElementById('stratRouteTo'),resEl=document.getElementById('stratRouteResource'),qtyEl=document.getElementById('stratRouteQty');
+ if(!fromEl||!toEl||!resEl||!qtyEl)return;
+ const from=fromEl.value,to=Number(toEl.value),type=resEl.value,quantity=Math.max(0,Number(qtyEl.value)||0),api=window.BiladSystems,resource=api.RESOURCES[type],dest=S.regions[to];
+ if(!resource||!dest||dest.state!=='A'||from===String(to))return msg('Kaynak ve hedef şehir farklı olmalı; geçerli bir şehir seç.');
+ const source=from==='__depot'?null:S.regions[Number(from)];
+ if(source&&source.state!=='A')return msg('Kaynak şehir artık devletine bağlı değil.');
+ q.cityAccounts=q.cityAccounts||{};
+ const sourceAccount=source?(q.cityAccounts[source.id]||(q.cityAccounts[source.id]={lastCollected:0,lifetime:0,stock:{}})):null;
+ const targetAccount=q.cityAccounts[to]||(q.cityAccounts[to]={lastCollected:0,lifetime:0,stock:{}});
+ if(!targetAccount.stock)targetAccount.stock={};
+ const sourceStock=source?Math.max(0,Number(sourceAccount.stock&&sourceAccount.stock[type])||0):Math.max(0,Number(q.stock[type])||0);
+ const distance=Math.max(50,Math.abs((source?source.id:to)-to)*125+75);
+ const sourceInfra=source?window.BiladCitySim.metrics(source,cityPop(source)).infrastructure:50;
+ const destInfra=window.BiladCitySim.metrics(dest,cityPop(dest)).infrastructure;
+ const researchBonus=q.research&&q.research.logistics&&q.research.logistics.done?.2:0;
+ const capacity=Math.min(1500,Math.round(400+(sourceInfra+destInfra)*3+researchBonus*1000));
+ const price=Math.max(0,Number(q.marketPrices&&q.marketPrices[type])||resource.base);
+ const result=api.calculateIntercityTrade({distance,quantity,stock:sourceStock,unitPrice:price,capacity,treasury:Math.max(0,Number(A().budget&&A().budget.money)||0),logisticsBonus:researchBonus});
+ if(!result.ok)return msg(result.error);
+ if(source)sourceAccount.stock[type]=Math.round((sourceStock-quantity)*100)/100;
+ else q.stock[type]=Math.round((sourceStock-quantity)*100)/100;
+ targetAccount.stock[type]=Math.round(((Number(targetAccount.stock[type])||0)+result.delivered)*100)/100;
+ A().budget.money=Math.max(0,Number(A().budget.money||0)-result.transportCost);
+ q.tradeRoutes=q.tradeRoutes||[];
+ q.tradeRoutes.unshift({from:source?source.n:'Devlet deposu',to:dest.n,resource:resource.name,sent:quantity,delivered:result.delivered,cost:result.transportCost,distance,at:S.t});
+ q.tradeRoutes=q.tradeRoutes.slice(0,20);
+ L('🚚 '+(source?source.n:'Devlet deposu')+' → '+dest.n+': '+resource.name+' '+fmt(result.delivered)+' birim ulaştı. Kayıp '+fmt(result.loss)+', lojistik '+fmt(result.transportCost)+'₺.','ok');
+ S.dirty=true;saveSoon();render();
 };
 ACT.stratSupply=()=>{
  const q=strategyState(),r=window.BiladSystems.calculateLogistics({troops:Math.max(100,regOf('A').length*250),distance:250,supply:q.stock.grain||0});if(q.stock.grain<r.dailyNeed)return msg('Bir günlük ikmal için tahıl yetersiz.');
