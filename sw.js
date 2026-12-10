@@ -1,5 +1,5 @@
 // Bilad service worker: önce ağ, çevrimdışıysa önbellek.
-var CACHE='bilad-v91';
+var CACHE='bilad-v92';
 var FILES=['./','./index.html','./harita.js','./takvim.js','./js/market-rules.js','./js/factory-rules.js','./js/city-sim.js','./js/npc-simulation.js','./js/economy-rules.js','./js/strategy-systems.js','./manifest.webmanifest','./icon-192.png?v=4','./icon-512.png?v=4'];
 self.addEventListener('install',function(e){
   e.waitUntil(caches.open(CACHE).then(function(c){return Promise.all(FILES.map(function(f){return c.add(f).catch(function(){});}));}).then(function(){return self.skipWaiting();}));
