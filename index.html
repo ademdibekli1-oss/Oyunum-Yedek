@@ -161,6 +161,16 @@ main{border-top:3px solid var(--red)}
 .city-screen>.card h3{font-size:13px;color:#e6d18a}
 .city-screen>.card .grid{gap:9px}
 .city-screen .city-sim-card{border-left-color:#2c9b9b}
+.city-report-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+.city-report-head h3{margin:0 0 3px}
+.city-status{flex:none;padding:4px 8px;border:1px solid var(--line2);border-radius:20px;color:var(--gold2);font-size:10px;font-weight:700;background:var(--bg3)}
+.city-report-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.city-report-grid>div{min-width:0;padding:8px;border:1px solid var(--line);border-radius:8px;background:color-mix(in srgb,var(--bg3) 55%,transparent)}
+.city-report-grid>div p{margin:2px 0 5px}
+.city-report-grid>div>b{font-size:15px;color:var(--tx0)}
+.city-report-grid .bar{margin:7px 0 3px}
+@media(max-width:600px){.city-report-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.city-report-head{align-items:center}}
+
 @media(max-width:600px){.city-overview{grid-template-columns:repeat(2,minmax(0,1fr))}.city-overview .card{min-height:102px}.city-hero{padding:13px}.city-emblem{width:46px;height:46px}.city-screen>.card{padding:11px}}
 
 </style>
