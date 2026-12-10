@@ -49,3 +49,11 @@ test('automatic city production respects each city workforce coverage',()=>{
  assert.equal(r.treasury,994);
  assert.equal(r.events[0].upkeep,6);
 });
+
+test('zero workforce blocks production without charging the treasury',()=>{
+ const region={id:10,n:'Boş Şehir',state:'A',b:{farm:1},workforceFactor:0};
+ const r=S.advanceFacilities({regions:[region],stock:{},clock:{},treasury:500,elapsedHours:8});
+ assert.equal(r.events.length,0);
+ assert.equal(r.treasury,500);
+ assert.equal(r.blocked.length,1);
+});
