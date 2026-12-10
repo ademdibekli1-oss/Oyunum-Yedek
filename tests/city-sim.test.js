@@ -68,3 +68,21 @@ test('city economy exposes labor stress without changing tax arithmetic',()=>{
   assert.equal(eco.unemploymentRate,m.unemploymentRate);
   assert.ok(eco.taxRevenue>=0);
 });
+
+test('city zoning classifies existing buildings without new save fields',()=>{
+ const m=metrics({idx:{d:5},dev:3,b:{house:2,farm:1,factory:2,port:1,hospital:1,school:1,base:1}},12000);
+ assert.equal(m.zones.residential.buildings,2);
+ assert.equal(m.zones.industrial.buildings,3);
+ assert.equal(m.zones.commercial.buildings,1);
+ assert.equal(m.zones.public.buildings,2);
+ assert.equal(m.zones.security.buildings,1);
+ assert.equal(m.zones.residential.capacity,m.housingCapacity);
+ assert.equal(m.zones.industrial.workers,m.productionWorkers);
+ assert.equal(Object.values(m.zones).reduce((sum,z)=>sum+z.share,0),100);
+});
+test('empty city zoning stays safe and has no artificial buildings',()=>{
+ const m=metrics({},0);
+ for(const zone of Object.values(m.zones)) assert.equal(zone.buildings,0);
+ assert.equal(m.zones.commercial.access,0);
+ assert.equal(m.zones.security.readiness,0);
+});
