@@ -31,6 +31,8 @@
     const totalZoneLevels=Object.values(zoneDefs).reduce((sum,keys)=>sum+keys.reduce((n,key)=>n+level(r,key),0),0);
     const zones={};
     Object.entries(zoneDefs).forEach(([key,keys])=>{const buildings=keys.reduce((n,name)=>n+level(r,name),0);zones[key]={buildings,share:totalZoneLevels?Math.round(buildings/totalZoneLevels*100):0,coverage:clamp(Math.round(buildings*18),0,100)};});
+    const populatedZones=Object.values(zones).filter(zone=>zone.buildings>0);
+    if(populatedZones.length){const assigned=populatedZones.reduce((sum,zone)=>sum+zone.share,0);populatedZones[populatedZones.length-1].share+=100-assigned;}
     zones.residential.capacity=housingCapacity;
     zones.industrial.workers=productionWorkers;
     zones.commercial.access=clamp(Math.round(level(r,'port')*18+level(r,'airport')*22),0,100);
