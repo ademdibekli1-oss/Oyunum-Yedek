@@ -86,3 +86,18 @@ test('empty city zoning stays safe and has no artificial buildings',()=>{
  assert.equal(m.zones.commercial.access,0);
  assert.equal(m.zones.security.readiness,0);
 });
+
+test('commercial and industrial districts improve tax base in bounded steps',()=>{
+ const plain=economy({idx:{d:5},dev:3,b:{}},20000,{grain:20,goods:10},{taxRate:.15});
+ const developed=economy({idx:{d:5},dev:3,b:{port:2,airport:1,farm:2,factory:2,power:2}},20000,{grain:20,goods:10},{taxRate:.15});
+ assert.ok(developed.taxRevenue>plain.taxRevenue);
+ assert.ok(developed.tradeBonus>0);
+ assert.ok(developed.industrialEfficiency>1);
+ assert.ok(developed.industrialEfficiency<=1.2);
+});
+test('public services improve satisfaction with a bounded effect',()=>{
+ const base=economy({idx:{h:5,e:5,d:5},dev:2,b:{}},15000,{grain:20,goods:10},{taxRate:.15});
+ const serviced=economy({idx:{h:5,e:5,d:5},dev:2,b:{hospital:3,school:3,library:2,power:2}},15000,{grain:20,goods:10},{taxRate:.15});
+ assert.ok(serviced.happiness>=base.happiness);
+ assert.ok(serviced.serviceBonus<=3);
+});
