@@ -50,3 +50,11 @@ test('static HTML element IDs are unique',()=>{
  for(const id of ids){if(seen.has(id))duplicates.push(id);seen.add(id);}
  assert.deepEqual(duplicates,[],'Duplicate static element IDs: '+duplicates.join(', '));
 });
+
+test('mobile navigation has a compact four-column layout and scrollable subnav',()=>{
+ const css=html.slice(0,html.indexOf('</style>'));
+ assert.match(css,/@media\\s*\\(max-width:\\s*560px\\)/);
+ assert.match(css,/grid-template-columns:\\s*repeat\\(4,minmax\\(0,1fr\\)\\)/);
+ assert.match(css,/nav>\\.subnav[\\s\\S]*?overflow-x:\\s*auto/);
+ assert.match(css,/safe-area-inset-bottom/);
+});
