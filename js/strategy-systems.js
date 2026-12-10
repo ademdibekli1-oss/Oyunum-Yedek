@@ -88,3 +88,60 @@ const api=Object.freeze({RESOURCES,CHAINS,runProduction,advanceFacilities,calcul
 if(typeof module!=='undefined'&&module.exports)module.exports=api;
 if(root)root.BiladSystems=api;
 })(typeof window!=='undefined'?window:globalThis);
+
+/* UI polish: keep the classic tab-and-panel layout; improve hierarchy without
+   changing game mechanics or replacing existing controls. */
+(function installBiladUiPolish(root){
+ 'use strict';
+ if(!root||!root.document||root.document.getElementById('bilad-ui-polish'))return;
+ var css=`
+ :root{
+  --ui-shadow:0 8px 22px rgba(0,0,0,.16);
+  --ui-radius:11px;
+ }
+ main{box-shadow:0 8px 26px rgba(0,0,0,.10)}
+ .panel{min-width:0}
+ .panel h2{display:flex;align-items:center;gap:8px;line-height:1.35}
+ .panel h2:before{content:"";display:inline-block;width:3px;height:15px;border-radius:4px;background:var(--gold);flex:none}
+ .card{transition:border-color .16s ease,box-shadow .16s ease,transform .16s ease}
+ .grid>.card{min-width:0}
+ .card h3{line-height:1.35}
+ .card p{overflow-wrap:anywhere}
+ button.act,nav button,.city-back{transition:filter .16s ease,border-color .16s ease,background-color .16s ease,transform .16s ease}
+ button.act:active,nav button:active,.city-back:active{transform:translateY(1px)}
+ button.act:focus-visible,nav button:focus-visible,.city-back:focus-visible{outline:2px solid var(--gold2);outline-offset:2px}
+ nav button{border-color:color-mix(in srgb,var(--line) 82%,transparent)}
+ nav button.active{box-shadow:0 2px 10px rgba(0,0,0,.18)}
+ .stats span{white-space:nowrap}
+ .city-hero{box-shadow:var(--ui-shadow),inset 0 1px 0 rgba(255,255,255,.07)}
+ .city-overview .card{box-shadow:0 3px 10px rgba(0,0,0,.10)}
+ .city-screen>.card{box-shadow:0 4px 14px rgba(0,0,0,.10)}
+ .log{scrollbar-width:thin;scrollbar-color:var(--line2) transparent}
+ .log::-webkit-scrollbar{width:6px}
+ .log::-webkit-scrollbar-thumb{background:var(--line2);border-radius:8px}
+ table tr:hover td{background:color-mix(in srgb,var(--bg3) 45%,transparent)}
+ @media(hover:hover){
+  .grid>.card:hover,.city-overview .card:hover{border-color:var(--line2);box-shadow:var(--ui-shadow);transform:translateY(-1px)}
+  nav button:not(.active):hover{border-color:var(--gold);filter:brightness(1.08)}
+ }
+ @media(max-width:600px){
+  .app{padding:7px}
+  header{padding:9px 10px}
+  main{padding:11px;min-height:380px}
+  .panel{margin-bottom:12px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(min(100%,138px),1fr));gap:7px}
+  .card{padding:10px}
+  .stats{gap:4px}
+  .stats span{padding:3px 7px;font-size:11px}
+  .log{max-height:42vh}
+ }
+ @media(prefers-reduced-motion:reduce){
+  *,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
+ }
+ `;
+ var style=root.document.createElement('style');
+ style.id='bilad-ui-polish';
+ style.textContent=css;
+ root.document.head.appendChild(style);
+})(typeof window!=='undefined'?window:null);
+
