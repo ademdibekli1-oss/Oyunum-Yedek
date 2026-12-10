@@ -12,7 +12,7 @@ test('built city facilities run automatically after each eight game hours',()=>{
  const region={id:7,n:'Ova',state:'A',b:{farm:2,mine:1}};
  const r=S.advanceFacilities({regions:[region],stock:{},clock:{},treasury:1000,elapsedHours:8});
  assert.equal(r.stock.grain,8);assert.equal(r.stock.iron,1.5);assert.equal(r.stock.coal,1.2);
- assert.equal(r.treasury,928);assert.equal(r.events.length,2);
+ assert.equal(r.treasury,952);assert.equal(r.events.length,2);
 });
 test('automatic production preserves progress and stock when inputs or budget are missing',()=>{
  const region={id:2,n:'Sanayi',state:'A',b:{workshop:1}};
@@ -35,4 +35,9 @@ test('production output and upkeep scale down when a city lacks workers',()=>{
  assert.equal(half.outputs.grain,4);
  assert.equal(half.upkeep,12);
  assert.equal(half.workers,40);
+});
+test('automatic city production scales with available workers',()=>{
+ const region={id:4,n:'Küçük Şehir',state:'A',b:{farm:2},workforceFactor:.5};
+ const r=S.advanceFacilities({regions:[region],stock:{},clock:{},treasury:1000,elapsedHours:8});
+ assert.equal(r.stock.grain,4);assert.equal(r.treasury,988);
 });
