@@ -57,3 +57,19 @@ test('zero workforce blocks production without charging the treasury',()=>{
  assert.equal(r.treasury,500);
  assert.equal(r.blocked.length,1);
 });
+
+test('intercity trade transfers available stock with distance loss and logistics cost',()=>{
+ const r=S.calculateIntercityTrade({distance:1000,quantity:100,stock:150,unitPrice:20,capacity:500,treasury:10000});
+ assert.equal(r.ok,true);assert.equal(r.quantity,100);assert.equal(r.loss,5);assert.equal(r.delivered,95);
+ assert.ok(r.transportCost>0);assert.equal(r.capacity,500);
+});
+test('intercity trade rejects insufficient stock, capacity and treasury',()=>{
+ assert.equal(S.calculateIntercityTrade({distance:100,quantity:20,stock:10,unitPrice:5,capacity:50,treasury:1000}).ok,false);
+ assert.equal(S.calculateIntercityTrade({distance:100,quantity:60,stock:100,unitPrice:5,capacity:50,treasury:1000}).ok,false);
+ assert.equal(S.calculateIntercityTrade({distance:1000,quantity:100,stock:100,unitPrice:100,capacity:200,treasury:1}).ok,false);
+});
+test('logistics research reduces transport cost without removing distance loss',()=>{
+ const base=S.calculateIntercityTrade({distance:1000,quantity:100,stock:100,unitPrice:10,capacity:200,treasury:10000});
+ const improved=S.calculateIntercityTrade({distance:1000,quantity:100,stock:100,unitPrice:10,capacity:200,treasury:10000,logisticsBonus:.2});
+ assert.ok(improved.transportCost<base.transportCost);assert.equal(improved.loss,base.loss);
+});
