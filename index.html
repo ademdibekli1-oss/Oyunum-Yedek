@@ -12129,7 +12129,7 @@ if(window.BiladSystems){
   function showRenderError(err){
     var main=document.getElementById('main');
     if(!main)return;
-    main.innerHTML='<section class="panel"><h2>⚠️ Oyun ekranı yüklenemedi</h2><p class="hint">Arayüz oluşturulurken bir hata oluştu. Hata ayrıntısı aşağıda; bu kayıt sorunu düzeltmek için kullanılacak.</p><pre id="biladRenderError" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:42vh;overflow:auto;background:var(--bg2);padding:10px;border-radius:8px;color:#ff8b8b;font-size:11px"></pre><div class="btns"><button class="act" onclick="location.reload()">Yeniden yükle</button><button class="act gold" onclick="localStorage.removeItem('bilad_render_diagnostic');location.reload()">Tanılama kaydını temizle</button></div></section>';
+    main.innerHTML='<section class="panel"><h2>⚠️ Oyun ekranı yüklenemedi</h2><p class="hint">Arayüz oluşturulurken bir hata oluştu. Hata ayrıntısı aşağıda; bu kayıt sorunu düzeltmek için kullanılacak.</p><pre id="biladRenderError" style="white-space:pre-wrap;overflow-wrap:anywhere;max-height:42vh;overflow:auto;background:var(--bg2);padding:10px;border-radius:8px;color:#ff8b8b;font-size:11px"></pre><div class="btns"><button class="act" onclick="location.reload()">Yeniden yükle</button><button class="act gold" onclick="localStorage.removeItem(&quot;bilad_render_diagnostic&quot;);location.reload()">Tanılama kaydını temizle</button></div></section>';
     var pre=document.getElementById('biladRenderError');
     if(pre)pre.textContent=String(err&&err.stack||err||'Bilinmeyen render hatası');
     try{localStorage.setItem('bilad_render_diagnostic',pre?pre.textContent:String(err));}catch(e){}
