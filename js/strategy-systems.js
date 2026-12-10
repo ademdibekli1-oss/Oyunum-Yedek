@@ -18,15 +18,15 @@ const CHAINS=Object.freeze({
 });
 function runProduction(input){
  const s=input||{},chain=CHAINS[s.type]; if(!chain)return {ok:false,error:'Bilinmeyen üretim tesisi.'};
- const hours=clamp(num(s.hours),0,24),level=clamp(Math.floor(num(s.level,1)),1,20),workforceFactor=clamp(num(s.workforceFactor,1),0,1);
+ const hours=clamp(num(s.hours),0,24),level=clamp(Math.floor(num(s.level,1)),1,20),workforceFactor=clamp(num(s.workforceFactor,1),0,1),efficiencyFactor=clamp(num(s.efficiencyFactor,1),1,1.2);
  if(workforceFactor<=0||hours<=0)return {ok:false,error:'Üretim için yeterli iş gücü veya çalışma süresi yok.'};
- const stocks={...(s.stock||{})},factor=hours/8*level*workforceFactor;
- const required={}; for(const [k,v] of Object.entries(chain.inputs))required[k]=round(v*factor);
+ const stocks={...(s.stock||{})},costFactor=hours/8*level*workforceFactor,outputFactor=costFactor*efficiencyFactor;
+ const required={}; for(const [k,v] of Object.entries(chain.inputs))required[k]=round(v*costFactor);
  for(const [k,v] of Object.entries(required))if(num(stocks[k])<v)return {ok:false,error:'Yetersiz girdi: '+(RESOURCES[k]?.name||k),required};
- const outputs={};for(const [k,v] of Object.entries(chain.outputs))outputs[k]=round(v*factor);
+ const outputs={};for(const [k,v] of Object.entries(chain.outputs))outputs[k]=round(v*outputFactor);
  for(const [k,v] of Object.entries(required))stocks[k]=round(num(stocks[k])-v);
  for(const [k,v] of Object.entries(outputs))stocks[k]=round(num(stocks[k])+v);
- return {ok:true,stock:stocks,required,outputs,workers:Math.ceil(chain.workers*level*hours/8*workforceFactor),workforceFactor,upkeep:round(chain.upkeep*factor)};
+ return {ok:true,stock:stocks,required,outputs,workers:Math.ceil(chain.workers*costFactor),workforceFactor,efficiencyFactor,upkeep:round(chain.upkeep*costFactor)};
 }
 function advanceFacilities(input){
  const s=input||{},stock={...(s.stock||{})},clock={...(s.clock||{})};
@@ -41,7 +41,7 @@ function advanceFacilities(input){
    while(clock[key]>=8&&cycles<500){
     const workforceFactor=clamp(num(region.workforceFactor,1),0,1);
     if(workforceFactor<=0){clock[key]=8;blocked.push({region:region.n||String(region.id),regionId:region.id,type,reason:'Yeterli iş gücü bulunmuyor.'});break;}
-    const result=runProduction({type,hours:8,level,stock,workforceFactor});
+    const result=runProduction({type,hours:8,level,stock,workforceFactor,efficiencyFactor:num(region.industrialEfficiency,1)});
     if(!result.ok){clock[key]=8;blocked.push({region:region.n||String(region.id),regionId:region.id,type,reason:result.error});break;}
     if(treasury<result.upkeep){clock[key]=8;blocked.push({region:region.n||String(region.id),regionId:region.id,type,reason:'Devlet bütçesi vardiya giderini karşılamıyor.'});break;}
     Object.assign(stock,result.stock);treasury=round(treasury-result.upkeep);clock[key]=round(clock[key]-8);cycles++;
