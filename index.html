@@ -12074,6 +12074,31 @@ if(window.BiladSystems){
  const oldWar=tabWar;tabWar=function(){return oldWar()+stratLogisticsPanel();};
 }
 
+/* Otomatik şehir üretimi: inşa edilmiş tesisler her 8 oyun saatinde vardiya tamamlar. */
+(function(){
+ const api=window.BiladSystems;if(!api||typeof api.advanceFacilities!=='function')return;
+ const previous=integrate;
+ integrate=function(ms){
+  previous.apply(this,arguments);
+  const q=strategyState(),result=api.advanceFacilities({regions:regOf('A'),stock:q.stock,clock:q.productionClock||{},treasury:A().budget.money,elapsedHours:Math.max(0,Number(ms)||0)/HOUR});
+  q.stock=result.stock;q.productionClock=result.clock;A().budget.money=result.treasury;
+  q.productionBlocked=q.productionBlocked||{};
+  result.blocked.forEach(b=>{
+   const key=b.regionId+':'+b.type,msg=b.region+' — '+api.CHAINS[b.type].name+': '+b.reason;
+   if(q.productionBlocked[key]!==msg)L('⚠️ Otomatik üretim beklemede: '+msg,'warn');
+   q.productionBlocked[key]=msg;
+  });
+  Object.keys(q.productionBlocked).forEach(k=>{if(!result.blocked.some(b=>b.regionId+':'+b.type===k))delete q.productionBlocked[k];});
+  if(result.events.length){
+   const totals={};result.events.forEach(e=>Object.entries(e.outputs).forEach(([k,v])=>totals[k]=(totals[k]||0)+v));
+   const summary=Object.entries(totals).map(([k,v])=>api.RESOURCES[k].name+' +'+fmt(v)).join(', ');
+   L('🏭 Şehir vardiyaları tamamlandı: '+summary+'. Bakım gideri: '+fmt(result.events.reduce((n,e)=>n+e.upkeep,0))+'₺.','ok');
+   q.lastProduction={ok:true,message:result.events.length+' şehir tesisi vardiyası tamamlandı: '+summary+'.'};
+  }
+  if(result.events.length||result.blocked.length)S.dirty=true;
+ };
+})();
+
 try{init();}catch(e){var m=document.getElementById("main");if(m)m.innerHTML="<pre style=\"white-space:pre-wrap;color:#f85149\">Hata: "+String(e&&e.stack||e)+"</pre>";}
 window.addEventListener("error",function(ev){var m=document.getElementById("alerts");if(m&&!m.dataset.err){m.dataset.err=1;m.innerHTML+="<div class=\"al bad\">Hata: "+ev.message+"</div>";}});
 </script>
