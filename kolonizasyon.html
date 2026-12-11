@@ -9,7 +9,7 @@
 <div class="layout"><section class="mapwrap"><canvas id="map"></canvas><div class="legend">🟥 Sen · 🟦 Rakip koloniler · 🟨 Yerli halk · ⬜ Keşfedilmemiş · ⛵ Deniz rotası</div></section><aside class="side">
 <section class="panel" id="selected"><h2>BÖLGE BİLGİSİ</h2><div class="muted">Haritadan bir bölge seç.</div></section>
 <section class="panel"><h2>SEFER EMİRLERİ</h2><div class="actions">
-<button class="btn" id="scout">🧭 Keşif (25)</button><button class="btn" id="settle">🏘️ Koloni kur (60)</button>
+<button class="btn" id="scout">🧭 Keşif (25)</button><button class="btn" id="settle">🏘️ Koloniyi büyüt (60)</button>
 <button class="btn" id="pike">🛡️ Piyade (30/10)</button><button class="btn" id="gun">⚔️ Tüfekli (45/15)</button>
 <button class="btn" id="market">⚖️ Ticaret noktası (55)</button><button class="btn" id="harbor">⚓ Liman (70)</button>
 <button class="btn primary" id="ally">🤝 İttifak (65)</button><button class="btn red" id="end">Turu bitir ⏭</button></div><p class="muted">Birlikleri komşu bölgeye taşımak için önce kendi bölgeni, ardından hedef bölgeyi seç. Deniz rotaları liman gerektirir.</p></section>
@@ -39,7 +39,7 @@ ctx.beginPath();ctx.arc(n.x,n.y,24,0,7);ctx.fillStyle=color(n.owner);ctx.fill();
 });ctx.restore();}
 function render(){ $('turn').textContent=state.turn;$('gold').textContent=Math.floor(state.gold);$('food').textContent=Math.floor(state.food);$('count').textContent=nodes.filter(n=>n.owner==='player').length;const n=nodes[selected];const owner={player:'Senin kolonin',rival:'Rakip koloni',native:n.ally?'Müttefik yerli halk':'Yerli topluluk',aztec:'Aztek İmparatorluğu',inca:'İnka İmparatorluğu',neutral:'Tarafsız bölge'}[n.owner]||n.owner;
 $('selected').innerHTML='<h2>BÖLGE BİLGİSİ</h2><div class="nodeTitle">'+n.name+'</div><div class="muted">'+owner+' · '+(n.level?'Yerleşim seviyesi '+n.level:n.type==='ruin'?'Harabe':n.type==='wonder'?'Keşif noktası':'Keşfedilmemiş')+'</div><div class="army"><span class="chip">🛡️ Piyade '+n.pike+'</span><span class="chip">⚔️ Tüfekli '+n.gun+'</span><span class="chip">💣 Top '+n.cannon+'</span></div><div class="muted">'+(n.market?'⚖️ Ticaret noktası · ':'')+(n.harbor?'⚓ Liman · ':'')+(n.ally?'🤝 İttifak · ':'')+(n.sea.length?'Kıyı/deniz rotası mevcut':'İç bölge')+'</div>';
-const own=n.owner==='player',hasArmy=total(n)>1,link=source!==null&&source!==n.id&&nodes[source].links.includes(n.id);$('scout').disabled=own||n.explored||state.gold<25;$('settle').disabled=!own||n.level>0||state.gold<60;$('pike').disabled=!own||state.gold<30||state.food<10;$('gun').disabled=!own||state.gold<45||state.food<15;$('market').disabled=!own||n.market||state.gold<55;$('harbor').disabled=!own||n.harbor||!n.sea.length||state.gold<70;$('ally').disabled=n.owner!=='native'||state.gold<(state.nation==='holland'?46:65);draw();}
+const own=n.owner==='player',hasArmy=total(n)>1,link=source!==null&&source!==n.id&&nodes[source].links.includes(n.id);$('scout').disabled=own||n.explored||state.gold<25;$('settle').disabled=!own||n.level>=3||state.gold<60;$('pike').disabled=!own||state.gold<30||state.food<10;$('gun').disabled=!own||state.gold<45||state.food<15;$('market').disabled=!own||n.market||state.gold<55;$('harbor').disabled=!own||n.harbor||!n.sea.length||state.gold<70;$('ally').disabled=n.owner!=='native'||state.gold<(state.nation==='holland'?46:65);draw();}
 function move(from,to){let a=nodes[from],b=nodes[to];let sea=a.sea.includes(to)||b.sea.includes(from);if(sea&&(!a.harbor&&!b.harbor)){toast('Deniz sevkiyatı için çıkış veya varış limanı gerekli.');return}if(total(a)<=1){toast('Bölgede en az bir birlik kalmalı.');return}let count=Math.max(1,Math.floor(total(a)*.65)),p=Math.min(a.pike,Math.ceil(count*.65)),g=Math.min(a.gun,Math.max(0,count-p)),c=Math.min(a.cannon,Math.max(0,count-p-g));a.pike-=p;a.gun-=g;a.cannon-=c;b.explored=true;b.links.forEach(i=>nodes[i].explored=true);
 if(b.owner==='player'){b.pike+=p;b.gun+=g;b.cannon+=c;log(count+' birlik '+b.name+' bölgesine katıldı.');}
 else if(b.type==='ruin'||b.type==='wonder'){b.owner='player';b.type='village';b.level=1;b.pike=p;b.gun=g;b.cannon=c;let reward=b.name==='El Dorado'?180:90;state.gold+=reward;log(b.name+' keşfedildi; '+reward+' altın bulundu.');}
@@ -49,7 +49,7 @@ function save(){try{localStorage.setItem('bilad_colonization_v1',JSON.stringify(
 function toast(s){const t=$('toast');t.textContent=s;t.classList.remove('hidden');setTimeout(()=>t.classList.add('hidden'),1900)}
 function act(id,fn){$(id).addEventListener('click',()=>{if(!state||state.gameOver)return;fn();render();save()})}
 act('scout',()=>{state.gold-=25;let n=nodes[selected];n.explored=true;n.links.forEach(i=>nodes[i].explored=true);log(n.name+' ve çevresi keşfedildi.')});
-act('settle',()=>{state.gold-=60;let n=nodes[selected];n.level=1;n.type='village';log(n.name+' bölgesinde yeni koloni kuruldu.')});
+act('settle',()=>{state.gold-=60;let n=nodes[selected];n.level=Math.min(3,Math.max(1,n.level+1));n.type='village';log(n.name+' kolonisi '+n.level+'. seviyeye yükseltildi.')});
 act('pike',()=>{state.gold-=30;state.food-=10;nodes[selected].pike+=2;log('2 piyade birliği eğitildi.')});
 act('gun',()=>{state.gold-=45;state.food-=15;nodes[selected].gun+=1;log('1 tüfekli birlik eğitildi.')});
 act('market',()=>{state.gold-=55;nodes[selected].market=true;log(nodes[selected].name+' ticaret noktası kuruldu.')});
